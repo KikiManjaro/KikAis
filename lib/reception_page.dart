@@ -34,6 +34,18 @@ import 'widgets.dart';
 /// A feed is considered "receiving" while a frame arrived within this window.
 const Duration feedStaleAfter = Duration(seconds: 10);
 
+/// A missed heartbeat this long means the machine went to sleep: Dart timers
+/// stop while Windows suspends, and the wall clock keeps running. A plain focus
+/// change never produces such a gap, so it must not restart the dongle.
+const Duration hardwareSleepThreshold = Duration(seconds: 30);
+
+/// Whether the machine slept since [lastHeartbeat], i.e. the one-second status
+/// tick was not delivered for at least [hardwareSleepThreshold].
+bool sleptSinceLastHeartbeat(DateTime? lastHeartbeat, DateTime now) {
+  if (lastHeartbeat == null) return false;
+  return now.difference(lastHeartbeat) >= hardwareSleepThreshold;
+}
+
 /// Key of the virtual "Simulation" feed shown alongside the network feeds.
 const String kSimulationFeedKey = 'Simulation';
 
@@ -86,8 +98,7 @@ class ReceptionPage extends StatefulWidget {
   State<ReceptionPage> createState() => ReceptionPageState();
 }
 
-class ReceptionPageState extends State<ReceptionPage>
-    with WidgetsBindingObserver {
+class ReceptionPageState extends State<ReceptionPage> {
   final ScrollController _scrollController = ScrollController();
   late ForwarderService forwarderService;
   late SimulatorService sim;
@@ -131,6 +142,7 @@ class ReceptionPageState extends State<ReceptionPage>
 
   bool isRunning = false;
   bool _reconnectingHardware = false;
+  DateTime? _heartbeatAt;
   bool _validateChecksum = true;
   late NmeaFormat _importFormat;
   late String _importTagSource;
@@ -143,7 +155,6 @@ class ReceptionPageState extends State<ReceptionPage>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     boatManager = context.read<BoatManager>();
     settings = context.read<AppSettings>();
     stats = context.read<MessageStats>();
@@ -214,16 +225,16 @@ class ReceptionPageState extends State<ReceptionPage>
     // The feed tiles are cached and their status dots listen to [_statusTick]
     // on their own, so the card only rebuilds on explicit state changes
     // (toggles, add/remove) instead of on every status update or every second.
+    // The same tick is the sleep heartbeat: Dart timers stop while Windows
+    // suspends, so a missing tick is the only reliable sleep signal.
     _statusTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final now = DateTime.now();
+      if (isRunning && sleptSinceLastHeartbeat(_heartbeatAt, now)) {
+        unawaited(_reconnectHardwareFeeds());
+      }
+      _heartbeatAt = now;
       if (isRunning) _statusTick.value++;
     });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && isRunning) {
-      unawaited(_reconnectHardwareFeeds());
-    }
   }
 
   Future<void> _reconnectHardwareFeeds() async {
@@ -851,7 +862,6 @@ class ReceptionPageState extends State<ReceptionPage>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _statusTimer?.cancel();
     _statusTick.dispose();
     _tilesCache.clear();
