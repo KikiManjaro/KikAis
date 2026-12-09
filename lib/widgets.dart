@@ -48,7 +48,9 @@ class _HoverTooltipState extends State<HoverTooltip> {
 
   void _show() {
     if (!mounted || _shown || _entry != null) return;
-    final box = _targetKey.currentContext?.findRenderObject() as RenderBox?;
+    final anchorContext = _targetKey.currentContext;
+    if (anchorContext == null || !anchorContext.mounted) return;
+    final box = anchorContext.findRenderObject() as RenderBox?;
     final overlay = Overlay.of(context, rootOverlay: true);
     if (box == null || !box.attached) return;
     final anchor = box.localToGlobal(Offset.zero);

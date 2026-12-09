@@ -111,6 +111,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('deleting a destination keeps the page usable', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = AppSettings()
+      ..targets = [
+        const TargetConfig(
+          id: 't1',
+          name: 'Vessel viewer',
+          protocol: ForwardProtocol.udpServer,
+          host: '0.0.0.0',
+          port: 33333,
+        ),
+      ];
+    final running = ValueNotifier<bool>(false);
+
+    await tester.pumpWidget(harness(settings, running));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.delete_outline));
+    await tester.pump();
+
+    expect(settings.targets, isEmpty);
+    expect(find.text('Vessel viewer'), findsNothing);
+    expect(find.textContaining('No destination yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('new destination defaults to sending to 127.0.0.1:33333', (
     tester,
   ) async {

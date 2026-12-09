@@ -367,6 +367,13 @@ String targetEndpointLabel(BuildContext context, TargetConfig target) =>
     ? '${context.l10n.fieldListenPort} ${target.port}'
     : '${target.host}:${target.port}';
 
+TargetConfig? _targetById(AppSettings settings, String id) {
+  for (final target in settings.targets) {
+    if (target.id == id) return target;
+  }
+  return null;
+}
+
 /// A single destination card. It watches only its own [TargetConfig] from
 /// [AppSettings] (via [context.select]), so toggling a switch rebuilds just
 /// this card instead of the whole page and the entire application.
@@ -386,9 +393,11 @@ class _TargetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final target = context.select<AppSettings, TargetConfig>(
-      (s) => s.targets.firstWhere((t) => t.id == targetId),
+    final target = context.select<AppSettings, TargetConfig?>(
+      (s) => _targetById(s, targetId),
     );
+    if (target == null) return const SizedBox.shrink();
+
     final appColors =
         Theme.of(context).extension<AppColors>() ?? AppColors.dark;
 
