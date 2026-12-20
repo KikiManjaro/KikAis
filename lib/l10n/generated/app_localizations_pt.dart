@@ -3580,6 +3580,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get changelogClose => 'Fechar';
 
   @override
+  String get changelogUpdateNow => 'Atualizar agora';
+
+  @override
+  String get changelogLater => 'Mais tarde';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'Atualização disponível — você está usando a v$version';
+  }
+
+  @override
   String get changelogEmpty => 'Nenhuma alteração registrada para esta versão.';
 
   @override

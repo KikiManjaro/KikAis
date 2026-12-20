@@ -3578,6 +3578,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get changelogClose => 'Закрыть';
 
   @override
+  String get changelogUpdateNow => 'Обновить сейчас';
+
+  @override
+  String get changelogLater => 'Позже';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'Доступно обновление — у вас установлена v$version';
+  }
+
+  @override
   String get changelogEmpty => 'Для этой версии изменения не записаны.';
 
   @override

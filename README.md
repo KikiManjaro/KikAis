@@ -86,7 +86,7 @@ This architecture keeps data handling performant while maintaining a responsive,
 - **Automatic updates** on Windows (WinSparkle), with a manual **"Check for updates"** button in the top bar; a green badge appears next to the version number when a new release is available — click it to update
 - **Always-on-top pin** in the title bar (Windows, Linux/X11, macOS), persisted across restarts
 - **Offline low-res basemap**: embedded Natural Earth 1:50m world land polygons (coastlines and islands), selectable in the map layers menu, works without network
-- **What's new**: after an update, a dialog lists the changes since the previously seen version; click the version number in the title bar to reopen the full changelog
+- **What's new**: before updating, clicking the green update badge previews the release notes since the installed version; after an update, a dialog lists the changes since the previously seen version; click the version number in the title bar to reopen the full changelog
 - Portable executable, installer and zip distributions
 
 ## 📸 Screenshots

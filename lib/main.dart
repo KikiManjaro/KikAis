@@ -57,7 +57,11 @@ Future<void> main() async {
   // and must never delay the first frame (a hung call would keep the window
   // blank). [UpdateNotifier.initialize] also enforces an internal timeout.
   unawaited(
-    updateNotifier.initialize(_appcastUrl, supported: updatesSupported),
+    updateNotifier.initialize(
+      _appcastUrl,
+      supported: updatesSupported,
+      currentVersion: currentVersion,
+    ),
   );
 
   runApp(

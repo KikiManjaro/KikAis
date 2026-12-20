@@ -3509,6 +3509,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changelogClose => '閉じる';
 
   @override
+  String get changelogUpdateNow => '今すぐ更新';
+
+  @override
+  String get changelogLater => '後で';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'アップデートがあります — 現在 v$version を使用中';
+  }
+
+  @override
   String get changelogEmpty => 'このバージョンの変更は記録されていません。';
 
   @override

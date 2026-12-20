@@ -3569,6 +3569,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get changelogClose => 'Sluiten';
 
   @override
+  String get changelogUpdateNow => 'Nu bijwerken';
+
+  @override
+  String get changelogLater => 'Later';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'Update beschikbaar — je gebruikt v$version';
+  }
+
+  @override
   String get changelogEmpty => 'Geen wijzigingen vastgelegd voor deze versie.';
 
   @override

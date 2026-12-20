@@ -30,10 +30,12 @@ void main() {
     await notifier.initialize(
       'https://example.com/appcast.xml',
       supported: false,
+      currentVersion: '2.9.2',
     );
     expect(notifier.updatesSupported, isFalse);
     // No exception thrown and no state change.
     await notifier.checkForUpdates();
     expect(notifier.checking, isFalse);
+    expect(await notifier.loadAvailableChangelog(), isNull);
   });
 }

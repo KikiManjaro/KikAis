@@ -5,16 +5,27 @@ import 'l10n_ext.dart';
 import 'widgets.dart';
 
 /// Opens the modal "what's new" / full changelog dialog.
-Future<void> showChangelogDialog(
+///
+/// With [primaryActionLabel] set, the dialog shows a secondary "Later" button
+/// and a primary action button; it resolves to `true` when the primary action
+/// is chosen and `false`/`null` otherwise.
+Future<bool?> showChangelogDialog(
   BuildContext context, {
   required List<ChangelogEntry> entries,
   required String title,
   String? subtitle,
+  String? primaryActionLabel,
+  IconData? primaryActionIcon,
 }) {
-  return showDialog<void>(
+  return showDialog<bool>(
     context: context,
-    builder: (ctx) =>
-        ChangelogDialog(entries: entries, title: title, subtitle: subtitle),
+    builder: (ctx) => ChangelogDialog(
+      entries: entries,
+      title: title,
+      subtitle: subtitle,
+      primaryActionLabel: primaryActionLabel,
+      primaryActionIcon: primaryActionIcon,
+    ),
   );
 }
 
@@ -23,11 +34,18 @@ class ChangelogDialog extends StatelessWidget {
   final String title;
   final String? subtitle;
 
+  /// When set, adds a primary action button (e.g. "Update now") next to a
+  /// secondary "Later" button.
+  final String? primaryActionLabel;
+  final IconData? primaryActionIcon;
+
   const ChangelogDialog({
     super.key,
     required this.entries,
     required this.title,
     this.subtitle,
+    this.primaryActionLabel,
+    this.primaryActionIcon,
   });
 
   @override
@@ -144,10 +162,25 @@ class ChangelogDialog extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  FilledButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.changelogClose),
-                  ),
+                  if (primaryActionLabel != null) ...[
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text(l10n.changelogLater),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.icon(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      icon: Icon(
+                        primaryActionIcon ?? Icons.system_update_alt,
+                        size: 18,
+                      ),
+                      label: Text(primaryActionLabel!),
+                    ),
+                  ] else
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text(l10n.changelogClose),
+                    ),
                 ],
               ),
             ),

@@ -6556,6 +6556,24 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get changelogClose;
 
+  /// No description provided for @changelogUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get changelogUpdateNow;
+
+  /// No description provided for @changelogLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get changelogLater;
+
+  /// No description provided for @changelogUpdateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available — you are running v{version}'**
+  String changelogUpdateAvailable(Object version);
+
   /// No description provided for @changelogEmpty.
   ///
   /// In en, this message translates to:

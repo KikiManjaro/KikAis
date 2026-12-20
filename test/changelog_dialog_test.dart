@@ -71,6 +71,48 @@ void main() {
     expect(find.byType(ChangelogDialog), findsNothing);
   });
 
+  testWidgets('update preview dialog resolves the chosen action', (
+    tester,
+  ) async {
+    bool? result;
+    await tester.pumpWidget(
+      withLocalizations(
+        Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showChangelogDialog(
+                  context,
+                  entries: _entries,
+                  title: "What's new in KikAis 2.9.2",
+                  primaryActionLabel: 'Update now',
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Update available'), findsNothing);
+    expect(find.text('Later'), findsOneWidget);
+    expect(find.text('Update now'), findsOneWidget);
+    expect(find.byIcon(Icons.system_update_alt), findsWidgets);
+    await tester.tap(find.text('Later'));
+    await tester.pumpAndSettle();
+    expect(result, isFalse);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update now'));
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
+    expect(find.byType(ChangelogDialog), findsNothing);
+  });
+
   testWidgets('changelog dialog handles an empty list', (tester) async {
     await tester.pumpWidget(
       withLocalizations(

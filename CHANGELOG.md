@@ -4,6 +4,11 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.9.3] - 2026-12-20
+
+### Added
+- Preview the release notes before updating: clicking the green update badge shows the changes since the installed version (fetched from the published changelog) with an "Update now" action
+
 ## [2.9.2] - 2026-12-20
 
 ### Added
@@ -185,7 +190,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 ### Added
 - Early releases (v1.0.0 – v1.2.1): initial development iterations
 
-[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.2...HEAD
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.3...HEAD
+[2.9.3]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.3
 [2.9.2]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.2
 [2.9.1]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.1
 [2.9.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.0

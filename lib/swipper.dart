@@ -231,6 +231,30 @@ class _SwipperUiState extends State<SwipperUi> {
     );
   }
 
+  Future<void> _handleUpdatePressed() async {
+    final update = context.read<UpdateNotifier>();
+    final changelog = await update.loadAvailableChangelog();
+    if (!mounted) return;
+    if (changelog == null) {
+      // No published changelog available: keep the direct updater flow.
+      await update.checkForUpdates();
+      return;
+    }
+    final install = await showChangelogDialog(
+      context,
+      entries: changelog.entries,
+      title: context.l10n.changelogTitle(changelog.version),
+      subtitle: context.l10n.changelogUpdateAvailable(
+        baseVersion(widget.version),
+      ),
+      primaryActionLabel: context.l10n.changelogUpdateNow,
+      primaryActionIcon: Icons.system_update_alt,
+    );
+    if (install == true) {
+      await update.checkForUpdates();
+    }
+  }
+
   Future<void> _showFullChangelog() async {
     final List<ChangelogEntry> all;
     try {
@@ -416,7 +440,7 @@ class _SwipperUiState extends State<SwipperUi> {
                         if (update.updateAvailable)
                           _UpdateBadge(
                             version: update.availableVersion,
-                            onPressed: () => update.checkForUpdates(),
+                            onPressed: _handleUpdatePressed,
                           ),
                         HoverTooltip(
                           message: context.l10n.tooltipChangelog,
@@ -476,6 +500,10 @@ class _SwipperUiState extends State<SwipperUi> {
                                   vertical: 4,
                                 ),
                                 onPressed: () async {
+                                  if (update.updateAvailable) {
+                                    await _handleUpdatePressed();
+                                    return;
+                                  }
                                   await update.checkForUpdates();
                                   if (!context.mounted) return;
                                   if (!update.updateAvailable) {

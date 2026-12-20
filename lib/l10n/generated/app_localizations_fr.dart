@@ -3582,6 +3582,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changelogClose => 'Fermer';
 
   @override
+  String get changelogUpdateNow => 'Mettre à jour';
+
+  @override
+  String get changelogLater => 'Plus tard';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'Mise à jour disponible — vous utilisez la v$version';
+  }
+
+  @override
   String get changelogEmpty =>
       'Aucune modification enregistrée pour cette version.';
 

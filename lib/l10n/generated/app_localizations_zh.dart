@@ -3461,6 +3461,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changelogClose => '关闭';
 
   @override
+  String get changelogUpdateNow => '立即更新';
+
+  @override
+  String get changelogLater => '稍后';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return '有可用更新 — 您正在使用 v$version';
+  }
+
+  @override
   String get changelogEmpty => '此版本没有记录的更改。';
 
   @override

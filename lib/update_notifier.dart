@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:auto_updater/auto_updater.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import 'update_changelog.dart';
 
 /// Exposes the auto-updater state to the UI: whether a newer version exists,
 /// and lets the user trigger a manual check / launch the update.
@@ -20,8 +23,13 @@ class UpdateNotifier extends ChangeNotifier with UpdaterListener {
   bool _checking = false;
   bool _updateAvailable = false;
   bool _updateDownloaded = false;
+  bool _disposed = false;
+  String? _feedUrl;
+  String? _currentVersion;
+  http.Client? _httpClient;
   String? _availableVersion;
   String? _lastError;
+  UpdateChangelog? _pendingChangelog;
 
   bool get updatesSupported => _updatesSupported;
   bool get checking => _checking;
@@ -29,6 +37,20 @@ class UpdateNotifier extends ChangeNotifier with UpdaterListener {
   bool get updateDownloaded => _updateDownloaded;
   String? get availableVersion => _availableVersion;
   String? get lastError => _lastError;
+
+  /// Release notes of the pending update, when they were already fetched from
+  /// the published changelog.
+  UpdateChangelog? get pendingChangelog => _pendingChangelog;
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   /// Runs [future], but returns early after [_startupTimeout] so a hung plugin
   /// call can never stall the app (runApp is awaited right after this).
@@ -43,8 +65,16 @@ class UpdateNotifier extends ChangeNotifier with UpdaterListener {
 
   /// Sets the appcast feed URL, schedules the hourly background check and
   /// runs one immediately. Called once at startup.
-  Future<void> initialize(String feedUrl, {required bool supported}) async {
+  Future<void> initialize(
+    String feedUrl, {
+    required bool supported,
+    String? currentVersion,
+    http.Client? httpClient,
+  }) async {
     _updatesSupported = supported;
+    _feedUrl = feedUrl;
+    _currentVersion = currentVersion;
+    _httpClient = httpClient;
     if (!supported) return;
     await _withTimeout(autoUpdater.setFeedURL(feedUrl));
     _feedSet = true;
@@ -58,7 +88,7 @@ class UpdateNotifier extends ChangeNotifier with UpdaterListener {
     if (!_updatesSupported || !_feedSet) return;
     _checking = true;
     _lastError = null;
-    notifyListeners();
+    _notify();
     try {
       await autoUpdater
           .checkForUpdates(inBackground: inBackground)
@@ -67,44 +97,71 @@ class UpdateNotifier extends ChangeNotifier with UpdaterListener {
       _lastError = '$e';
     } finally {
       _checking = false;
-      notifyListeners();
+      _notify();
     }
+  }
+
+  /// Fetches (and caches) the published changelog releases between the running
+  /// version and the available update.
+  Future<UpdateChangelog?> loadAvailableChangelog() async {
+    final cached = _pendingChangelog;
+    if (cached != null) return cached;
+    final feed = _feedUrl;
+    final current = _currentVersion;
+    if (!_updatesSupported || feed == null || current == null) return null;
+    final result = await fetchUpdateChangelog(
+      appcastUrl: feed,
+      currentVersion: current,
+      client: _httpClient,
+    );
+    if (result == null) return null;
+    _pendingChangelog = result;
+    if (_availableVersion == null || _availableVersion!.isEmpty) {
+      _availableVersion = result.version;
+      _notify();
+    }
+    return result;
   }
 
   @override
   void onUpdaterCheckingForUpdate(Appcast? appcast) {
     _checking = true;
-    notifyListeners();
+    _notify();
   }
 
   @override
   void onUpdaterUpdateAvailable(AppcastItem? item) {
     _updateAvailable = true;
+    _pendingChangelog = null;
     _availableVersion =
         item?.displayVersionString ?? item?.versionString ?? item?.title;
     _checking = false;
-    notifyListeners();
+    _notify();
+    // Prefetch release notes in the background so the badge can show the
+    // version and the preview dialog opens instantly.
+    unawaited(loadAvailableChangelog());
   }
 
   @override
   void onUpdaterUpdateNotAvailable(UpdaterError? error) {
     _updateAvailable = false;
     _updateDownloaded = false;
+    _pendingChangelog = null;
     _checking = false;
-    notifyListeners();
+    _notify();
   }
 
   @override
   void onUpdaterUpdateDownloaded(AppcastItem? item) {
     _updateDownloaded = true;
-    notifyListeners();
+    _notify();
   }
 
   @override
   void onUpdaterError(UpdaterError? error) {
     _lastError = error?.message;
     _checking = false;
-    notifyListeners();
+    _notify();
   }
 
   @override

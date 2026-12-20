@@ -3577,6 +3577,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changelogClose => 'Cerrar';
 
   @override
+  String get changelogUpdateNow => 'Actualizar ahora';
+
+  @override
+  String get changelogLater => 'Más tarde';
+
+  @override
+  String changelogUpdateAvailable(Object version) {
+    return 'Actualización disponible — estás usando la v$version';
+  }
+
+  @override
   String get changelogEmpty => 'No hay cambios registrados para esta versión.';
 
   @override

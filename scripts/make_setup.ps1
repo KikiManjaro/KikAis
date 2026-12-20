@@ -143,6 +143,15 @@ if ($AppcastDir) {
   Set-Content -LiteralPath $appcastPath -Value $appcast -Encoding Utf8
   Write-Host "Appcast:   $appcastPath"
 
+  # Publish the changelog next to the appcast so installed clients can show
+  # the release notes before updating.
+  $repoChangelog = Join-Path (Split-Path -Parent $PSScriptRoot) "CHANGELOG.md"
+  if (Test-Path -LiteralPath $repoChangelog) {
+    $publishedChangelog = Join-Path $AppcastDir "CHANGELOG.md"
+    Copy-Item -LiteralPath $repoChangelog -Destination $publishedChangelog -Force
+    Write-Host "Changelog: $publishedChangelog"
+  }
+
   # --- 4. Copy screenshots used by the showcase page ---
   $repoImages = Join-Path (Split-Path -Parent $PSScriptRoot) "readme_images"
   if (Test-Path -LiteralPath $repoImages) {
