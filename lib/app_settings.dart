@@ -34,6 +34,7 @@ class AppSettings extends ChangeNotifier {
   static const _kLogShowTimestamp = 'logShowTimestamp';
   static const _kLogShowIcons = 'logShowIcons';
   static const _kOnboardingVersion = 'onboardingVersion';
+  static const _kChangelogSeenVersion = 'changelogSeenVersion';
   static const _kAlwaysOnTop = 'alwaysOnTop';
 
   bool mapClusterEnabled = true;
@@ -74,6 +75,9 @@ class AppSettings extends ChangeNotifier {
   /// Version of the guided tour the user has already seen (0 = never).
   /// See `kOnboardingVersion` in `lib/onboarding/onboarding_tour.dart`.
   int onboardingVersion = 0;
+
+  /// Last app version whose changelog has been shown or silently recorded.
+  String? changelogSeenVersion;
 
   void setImportFormat(NmeaFormat format, String tagSource) {
     if (nmeaImportFormat == format && nmeaImportTagSource == tagSource) {
@@ -215,6 +219,7 @@ class AppSettings extends ChangeNotifier {
     logShowTimestamp = prefs.getBool(_kLogShowTimestamp) ?? true;
     logShowIcons = prefs.getBool(_kLogShowIcons) ?? true;
     onboardingVersion = prefs.getInt(_kOnboardingVersion) ?? 0;
+    changelogSeenVersion = prefs.getString(_kChangelogSeenVersion);
     alwaysOnTop = prefs.getBool(_kAlwaysOnTop) ?? false;
 
     notifyListeners();
@@ -280,6 +285,14 @@ class AppSettings extends ChangeNotifier {
   Future<void> saveAlwaysOnTop(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kAlwaysOnTop, value);
+  }
+
+  /// Records the app version whose changelog has been seen. Granular so a
+  /// startup update never rewrites every preference on Windows.
+  Future<void> saveChangelogSeenVersion(String value) async {
+    changelogSeenVersion = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kChangelogSeenVersion, value);
   }
 
   Future<void> saveMapClusterEnabled(bool value) async {

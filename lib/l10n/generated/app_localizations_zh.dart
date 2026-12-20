@@ -3445,6 +3445,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateCheckFailed => '检查更新失败。';
 
   @override
+  String changelogTitle(Object version) {
+    return 'KikAis $version 新功能';
+  }
+
+  @override
+  String get changelogAllTitle => '更新日志';
+
+  @override
+  String changelogSince(Object version) {
+    return '自 v$version 以来的更改';
+  }
+
+  @override
+  String get changelogClose => '关闭';
+
+  @override
+  String get changelogEmpty => '此版本没有记录的更改。';
+
+  @override
+  String get tooltipChangelog => '显示更新日志';
+
+  @override
+  String get changelogAdded => '新增';
+
+  @override
+  String get changelogChanged => '更改';
+
+  @override
+  String get changelogFixed => '修复';
+
+  @override
+  String get changelogRemoved => '移除';
+
+  @override
+  String get changelogSecurity => '安全';
+
+  @override
   String get tooltipLanguage => '更改界面语言。十种语言均已完整翻译；选择「自动」可跟随操作系统语言。';
 
   @override

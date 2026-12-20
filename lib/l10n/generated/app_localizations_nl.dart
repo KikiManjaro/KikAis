@@ -3553,6 +3553,43 @@ class AppLocalizationsNl extends AppLocalizations {
   String get updateCheckFailed => 'Updatecontrole mislukt.';
 
   @override
+  String changelogTitle(Object version) {
+    return 'Nieuw in KikAis $version';
+  }
+
+  @override
+  String get changelogAllTitle => 'Wijzigingslogboek';
+
+  @override
+  String changelogSince(Object version) {
+    return 'Wijzigingen sinds v$version';
+  }
+
+  @override
+  String get changelogClose => 'Sluiten';
+
+  @override
+  String get changelogEmpty => 'Geen wijzigingen vastgelegd voor deze versie.';
+
+  @override
+  String get tooltipChangelog => 'Wijzigingslogboek tonen';
+
+  @override
+  String get changelogAdded => 'Toegevoegd';
+
+  @override
+  String get changelogChanged => 'Gewijzigd';
+
+  @override
+  String get changelogFixed => 'Opgelost';
+
+  @override
+  String get changelogRemoved => 'Verwijderd';
+
+  @override
+  String get changelogSecurity => 'Beveiliging';
+
+  @override
   String get tooltipLanguage =>
       'De taal van de interface wijzigen. Alle tien talen zijn volledig vertaald; kies \"Auto\" om de taal van het besturingssysteem te volgen.';
 

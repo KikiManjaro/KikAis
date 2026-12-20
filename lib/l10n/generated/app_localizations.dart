@@ -6532,6 +6532,72 @@ abstract class AppLocalizations {
   /// **'Update check failed.'**
   String get updateCheckFailed;
 
+  /// No description provided for @changelogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in KikAis {version}'**
+  String changelogTitle(Object version);
+
+  /// No description provided for @changelogAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changelog'**
+  String get changelogAllTitle;
+
+  /// No description provided for @changelogSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes since v{version}'**
+  String changelogSince(Object version);
+
+  /// No description provided for @changelogClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get changelogClose;
+
+  /// No description provided for @changelogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes recorded for this version.'**
+  String get changelogEmpty;
+
+  /// No description provided for @tooltipChangelog.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the changelog'**
+  String get tooltipChangelog;
+
+  /// No description provided for @changelogAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get changelogAdded;
+
+  /// No description provided for @changelogChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get changelogChanged;
+
+  /// No description provided for @changelogFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get changelogFixed;
+
+  /// No description provided for @changelogRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get changelogRemoved;
+
+  /// No description provided for @changelogSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get changelogSecurity;
+
   /// No description provided for @tooltipLanguage.
   ///
   /// In en, this message translates to:

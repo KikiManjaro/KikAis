@@ -9,6 +9,8 @@ import 'package:showcaseview/showcaseview.dart';
 import 'ais_editor_page.dart';
 import 'app_settings.dart';
 import 'boat_animation.dart';
+import 'changelog.dart';
+import 'changelog_dialog.dart';
 import 'decoder_page.dart';
 import 'documentation_page.dart';
 import 'l10n_ext.dart';
@@ -28,7 +30,11 @@ import 'world_map_page.dart';
 class SwipperUi extends StatefulWidget {
   final String version;
 
-  const SwipperUi({super.key, required this.version});
+  /// Releases to present once at startup after an update, or `null` when no
+  /// "what's new" dialog should be shown.
+  final ChangelogPrompt? changelogPrompt;
+
+  const SwipperUi({super.key, required this.version, this.changelogPrompt});
 
   @override
   State<SwipperUi> createState() => _SwipperUiState();
@@ -106,6 +112,15 @@ class _SwipperUiState extends State<SwipperUi> {
         _decoderKey.currentState?.loadSentences(sentence);
       },
     );
+    if (widget.changelogPrompt != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Let the bitsdojo window appear before stacking a modal over it.
+        Future<void>.delayed(
+          const Duration(milliseconds: 600),
+          _showStartupChangelog,
+        );
+      });
+    }
   }
 
   @override
@@ -187,6 +202,49 @@ class _SwipperUiState extends State<SwipperUi> {
         if (mounted) _onboarding.start();
       });
     });
+  }
+
+  Future<void> _showStartupChangelog() async {
+    final prompt = widget.changelogPrompt;
+    if (!mounted || prompt == null) return;
+    // Never stack the changelog over the guided tour.
+    if (context.read<AppSettings>().onboardingVersion < kOnboardingVersion) {
+      return;
+    }
+    final List<ChangelogEntry> all;
+    try {
+      all = await ChangelogData.entries;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    final entries = changesBetween(all, prompt.fromVersion, prompt.toVersion);
+    if (entries.isEmpty) return;
+    final from = prompt.fromVersion;
+    await showChangelogDialog(
+      context,
+      entries: entries,
+      title: context.l10n.changelogTitle(prompt.toVersion),
+      subtitle: from == null
+          ? null
+          : context.l10n.changelogSince(baseVersion(from)),
+    );
+  }
+
+  Future<void> _showFullChangelog() async {
+    final List<ChangelogEntry> all;
+    try {
+      all = await ChangelogData.entries;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    await showChangelogDialog(
+      context,
+      entries: all,
+      title: context.l10n.changelogAllTitle,
+      subtitle: 'KikAis v${baseVersion(widget.version)}',
+    );
   }
 
   Future<void> _onboardingFinished(bool completed) async {
@@ -360,12 +418,28 @@ class _SwipperUiState extends State<SwipperUi> {
                             version: update.availableVersion,
                             onPressed: () => update.checkForUpdates(),
                           ),
-                        Text(
-                          'v${widget.version}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: onSurface.withValues(alpha: 0.6),
-                            decoration: TextDecoration.none,
+                        HoverTooltip(
+                          message: context.l10n.tooltipChangelog,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(4),
+                              onTap: _showFullChangelog,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  'v${widget.version}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: onSurface.withValues(alpha: 0.6),
+                                    decoration: TextDecoration.none,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],

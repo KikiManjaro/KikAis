@@ -3493,6 +3493,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateCheckFailed => '更新の確認に失敗しました。';
 
   @override
+  String changelogTitle(Object version) {
+    return 'KikAis $version の新機能';
+  }
+
+  @override
+  String get changelogAllTitle => '変更履歴';
+
+  @override
+  String changelogSince(Object version) {
+    return 'v$version 以降の変更';
+  }
+
+  @override
+  String get changelogClose => '閉じる';
+
+  @override
+  String get changelogEmpty => 'このバージョンの変更は記録されていません。';
+
+  @override
+  String get tooltipChangelog => '変更履歴を表示';
+
+  @override
+  String get changelogAdded => '追加';
+
+  @override
+  String get changelogChanged => '変更';
+
+  @override
+  String get changelogFixed => '修正';
+
+  @override
+  String get changelogRemoved => '削除';
+
+  @override
+  String get changelogSecurity => 'セキュリティ';
+
+  @override
   String get tooltipLanguage =>
       'インターフェースの言語を変更します。10言語すべて完全に翻訳されています。「自動」を選ぶとOSの言語に従います。';
 

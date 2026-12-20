@@ -4,6 +4,9 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- "What's new" dialog on startup after an update, listing the changes since the previously seen version; click the version number in the title bar to open the full changelog
+
 ## [2.9.1] - 2026-12-20
 
 ### Added

@@ -95,6 +95,19 @@ void main() {
     },
   );
 
+  test('AppSettings persists the changelog seen version', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final settings = AppSettings();
+    expect(settings.changelogSeenVersion, isNull);
+    await settings.saveChangelogSeenVersion('2.9.1');
+    expect(settings.changelogSeenVersion, '2.9.1');
+
+    final loaded = AppSettings();
+    await loaded.load();
+    expect(loaded.changelogSeenVersion, '2.9.1');
+  });
+
   test('AppSettings keeps defaults when nothing is stored', () async {
     SharedPreferences.setMockInitialValues({});
     final loaded = AppSettings();

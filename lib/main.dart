@@ -9,9 +9,11 @@ import 'package:provider/provider.dart';
 
 import 'app_settings.dart';
 import 'boatmanager.dart';
+import 'changelog.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'l10n_ext.dart';
 import 'message_stats.dart';
+import 'onboarding/onboarding_tour.dart';
 import 'swipper.dart';
 import 'themes.dart';
 import 'update_notifier.dart';
@@ -30,9 +32,19 @@ Future<void> main() async {
   await settings.load();
 
   final packageInfo = await PackageInfo.fromPlatform();
+  final currentVersion = packageInfo.version;
   final version = packageInfo.buildNumber.isEmpty
       ? packageInfo.version
       : '${packageInfo.version}+${packageInfo.buildNumber}';
+
+  final changelogPrompt = resolveChangelogPrompt(
+    currentVersion: currentVersion,
+    seenVersion: settings.changelogSeenVersion,
+    hasCompletedOnboarding: settings.onboardingVersion >= kOnboardingVersion,
+  );
+  if (settings.changelogSeenVersion != currentVersion) {
+    await settings.saveChangelogSeenVersion(currentVersion);
+  }
 
   final updateNotifier = UpdateNotifier();
   // Auto-update is only meaningful for the installed app. The portable
@@ -56,7 +68,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: stats),
         ChangeNotifierProvider.value(value: updateNotifier),
       ],
-      child: MyApp(version: version),
+      child: MyApp(version: version, changelogPrompt: changelogPrompt),
     ),
   );
 
@@ -74,8 +86,9 @@ Future<void> main() async {
 
 class MyApp extends StatelessWidget {
   final String version;
+  final ChangelogPrompt? changelogPrompt;
 
-  const MyApp({super.key, required this.version});
+  const MyApp({super.key, required this.version, this.changelogPrompt});
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +111,7 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(appTheme),
       themeMode: ThemeMode.light,
-      home: SwipperUi(version: version),
+      home: SwipperUi(version: version, changelogPrompt: changelogPrompt),
     );
   }
 }

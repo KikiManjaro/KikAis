@@ -84,6 +84,7 @@ flutter:
     - resources/FireBoat2.png
     - resources/ship.png
     - assets/geo/world_land_50m.geojson
+    - CHANGELOG.md
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

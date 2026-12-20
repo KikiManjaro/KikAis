@@ -3562,6 +3562,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateCheckFailed => 'Не удалось проверить обновления.';
 
   @override
+  String changelogTitle(Object version) {
+    return 'Что нового в KikAis $version';
+  }
+
+  @override
+  String get changelogAllTitle => 'Журнал изменений';
+
+  @override
+  String changelogSince(Object version) {
+    return 'Изменения с версии v$version';
+  }
+
+  @override
+  String get changelogClose => 'Закрыть';
+
+  @override
+  String get changelogEmpty => 'Для этой версии изменения не записаны.';
+
+  @override
+  String get tooltipChangelog => 'Показать журнал изменений';
+
+  @override
+  String get changelogAdded => 'Добавлено';
+
+  @override
+  String get changelogChanged => 'Изменено';
+
+  @override
+  String get changelogFixed => 'Исправлено';
+
+  @override
+  String get changelogRemoved => 'Удалено';
+
+  @override
+  String get changelogSecurity => 'Безопасность';
+
+  @override
   String get tooltipLanguage =>
       'Изменить язык интерфейса. Все десять языков полностью переведены; выберите «Авто», чтобы следовать языку системы.';
 

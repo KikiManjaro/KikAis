@@ -3555,6 +3555,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get updateCheckFailed => 'Update-Suche fehlgeschlagen.';
 
   @override
+  String changelogTitle(Object version) {
+    return 'Neu in KikAis $version';
+  }
+
+  @override
+  String get changelogAllTitle => 'Änderungsprotokoll';
+
+  @override
+  String changelogSince(Object version) {
+    return 'Änderungen seit v$version';
+  }
+
+  @override
+  String get changelogClose => 'Schließen';
+
+  @override
+  String get changelogEmpty =>
+      'Für diese Version sind keine Änderungen erfasst.';
+
+  @override
+  String get tooltipChangelog => 'Änderungsprotokoll anzeigen';
+
+  @override
+  String get changelogAdded => 'Hinzugefügt';
+
+  @override
+  String get changelogChanged => 'Geändert';
+
+  @override
+  String get changelogFixed => 'Behoben';
+
+  @override
+  String get changelogRemoved => 'Entfernt';
+
+  @override
+  String get changelogSecurity => 'Sicherheit';
+
+  @override
   String get tooltipLanguage =>
       'Sprache der Benutzeroberfläche ändern. Alle zehn Sprachen sind vollständig übersetzt; „Auto“ folgt der Sprache des Betriebssystems.';
 
