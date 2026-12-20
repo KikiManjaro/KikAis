@@ -4,6 +4,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.9.1] - 2026-12-20
+
 ### Added
 - Embedded offline low-resolution vector basemap (`Offline (low-res)` in the map layers menu), using Natural Earth 1:50m land polygons
 - Windows release bundles AIS-catcher v0.71 with its runtime libraries, GPL notices and `THIRD_PARTY_NOTICES.md` for offline RTL-SDR reception
@@ -178,7 +180,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 ### Added
 - Early releases (v1.0.0 – v1.2.1): initial development iterations
 
-[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.0...HEAD
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.1...HEAD
+[2.9.1]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.1
 [2.9.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.0
 [2.8.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.8.0
 [2.7.5]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.5
