@@ -178,21 +178,7 @@ class AisCatcherProcess {
       onProgress?.call(1, 'Extracting...');
 
       // Decode and extract the zip.
-      final archive = ZipDecoder().decodeBytes(Uint8List.fromList(bytes));
-      for (final file in archive) {
-        final filename = file.name;
-        if (file.isFile) {
-          // Flatten: skip leading directory component if present.
-          final parts = filename.split('/');
-          final flatName = parts.length > 1
-              ? parts.sublist(1).join('/')
-              : filename;
-          if (flatName.isEmpty) continue;
-          final outFile = File('${destDir.path}\\$flatName');
-          outFile.parent.createSync(recursive: true);
-          outFile.writeAsBytesSync(file.content as List<int>);
-        }
-      }
+      extractZipBytes(Uint8List.fromList(bytes), destDir);
 
       // Verify the exe exists.
       final exePath = '${destDir.path}\\ais-catcher.exe';
@@ -216,6 +202,31 @@ class AisCatcherProcess {
         } catch (_) {}
       }
       rethrow;
+    }
+  }
+
+  /// Extracts the AIS-catcher release zip into [destDir], flattening the
+  /// leading archive directory. Path components are sanitized so a crafted
+  /// archive cannot write outside [destDir]. Exposed for tests.
+  static void extractZipBytes(Uint8List bytes, Directory destDir) {
+    final archive = ZipDecoder().decodeBytes(bytes);
+    for (final file in archive) {
+      if (!file.isFile) continue;
+      final parts = file.name.replaceAll('\\', '/').split('/');
+      // Flatten: skip leading directory component if present.
+      final flatParts = parts.length > 1 ? parts.sublist(1) : parts;
+      final safeParts = flatParts.where(
+        (part) =>
+            part.isNotEmpty &&
+            part != '.' &&
+            part != '..' &&
+            !part.contains(':'),
+      );
+      final flatName = safeParts.join(Platform.pathSeparator);
+      if (flatName.isEmpty) continue;
+      final outFile = File('${destDir.path}${Platform.pathSeparator}$flatName');
+      outFile.parent.createSync(recursive: true);
+      outFile.writeAsBytesSync(file.content);
     }
   }
 
