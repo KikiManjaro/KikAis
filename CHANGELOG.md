@@ -4,6 +4,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-20
+
 ### Added
 - Norwegian Satellite Feed (NorSat) built-in source on `153.44.253.27:5632`, with the coastal feed renamed to Norwegian Coastal Feed (Kystverket) and documented as unreachable upstream since 9 September 2026
 - Per-destination AIS message type filter (`allowedTypes` on `TargetConfig`), configurable through a searchable picker in the destination dialog (select-all tri-state, per-type documentation tooltips) and persisted with the destination
@@ -160,7 +162,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 ### Added
 - Early releases (v1.0.0 – v1.2.1): initial development iterations
 
-[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.7.5...HEAD
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.8.0
 [2.7.5]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.5
 [2.7.4]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.4
 [2.7.3]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.3
