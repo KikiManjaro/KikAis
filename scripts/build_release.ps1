@@ -64,6 +64,8 @@ if (-not $SkipBuild) {
   if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
     throw "flutter not found on PATH. Install Flutter first."
   }
+  Write-Host "Fetching pinned AIS-catcher for offline RTL-SDR..."
+  & "$PSScriptRoot\fetch_ais_catcher.ps1"
   Write-Host "Building Windows release..."
   flutter build windows --release
   if ($LASTEXITCODE -ne 0) {
@@ -90,6 +92,27 @@ foreach ($dll in @("rtlsdr.dll", "pthreadVC2.dll", "msvcr100.dll")) {
     Write-Warning "RTL-SDR driver '$dll' not found in $rtlsdrSource. " `
       "Run scripts/fetch_rtlsdr_drivers.ps1 to bundle it (RTL-SDR reception will be unavailable otherwise)."
   }
+}
+
+# --- 3b. Ensure bundled AIS-catcher and third-party notices are present ---
+$aisCatcherDir = Join-Path $repoRoot "tools\ais-catcher"
+if (Test-Path -LiteralPath (Join-Path $aisCatcherDir "ais-catcher.exe")) {
+  Copy-Item -LiteralPath (Join-Path $aisCatcherDir "ais-catcher.exe") `
+    -Destination (Join-Path $ReleaseDirFull "ais-catcher.exe") -Force
+  Get-ChildItem -LiteralPath $aisCatcherDir -Filter "*.dll" -File | ForEach-Object {
+    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $ReleaseDirFull $_.Name) -Force
+  }
+  $aisLicenses = Join-Path $aisCatcherDir "Licenses"
+  if (Test-Path -LiteralPath $aisLicenses) {
+    Copy-Item -LiteralPath $aisLicenses `
+      -Destination (Join-Path $ReleaseDirFull "Licenses") -Recurse -Force
+  }
+} else {
+  Write-Warning "tools\ais-catcher\ais-catcher.exe not found; bundled RTL-SDR will download AIS-catcher on first use."
+}
+$notices = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"
+if (Test-Path -LiteralPath $notices) {
+  Copy-Item -LiteralPath $notices -Destination (Join-Path $ReleaseDirFull "THIRD_PARTY_NOTICES.md") -Force
 }
 
 # --- 4. Output folder ---

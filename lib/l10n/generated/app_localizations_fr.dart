@@ -970,6 +970,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get basemapEsriStreets => 'Esri World Street Map';
 
   @override
+  String get basemapOffline => 'Hors ligne (basse résolution)';
+
+  @override
   String get decoderInputLabel =>
       'Collez ou écrivez une ou plusieurs phrases NMEA AIS';
 

@@ -948,6 +948,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get basemapEsriStreets => 'Esri 世界街道地图';
 
   @override
+  String get basemapOffline => '离线（低分辨率）';
+
+  @override
   String get decoderInputLabel => '粘贴或输入一条或多条 NMEA AIS 语句';
 
   @override

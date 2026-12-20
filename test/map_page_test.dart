@@ -8,6 +8,7 @@ import 'package:kik_ais/ais/src/messages/position/position_message.dart';
 import 'package:kik_ais/app_settings.dart';
 import 'package:kik_ais/boatmanager.dart';
 import 'package:kik_ais/message_stats.dart';
+import 'package:kik_ais/offline_basemap.dart';
 import 'package:kik_ais/world_map_page.dart';
 import 'package:provider/provider.dart';
 
@@ -73,6 +74,44 @@ void main() {
 
     expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.byType(CustomPaint), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    final flags = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .options
+        .interactionOptions
+        .flags;
+    expect(InteractiveFlag.hasFlingAnimation(flags), isFalse);
+    expect(InteractiveFlag.hasDrag(flags), isTrue);
+
+    boatManager.dispose();
+    stats.dispose();
+  });
+
+  testWidgets('offline basemap renders vector land without network tiles', (
+    tester,
+  ) async {
+    final stats = MessageStats();
+    final boatManager = BoatManager(stats: stats);
+    final settings = AppSettings()..basemapId = 'offline-lowres';
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: boatManager),
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: stats),
+        ],
+        child: withLocalizations(
+          WorldMapPage(tileProvider: _FakeTileProvider()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.byType(OfflineWorldLayer), findsOneWidget);
+    expect(find.byType(TileLayer), findsNothing);
     expect(tester.takeException(), isNull);
 
     boatManager.dispose();

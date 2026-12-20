@@ -85,6 +85,7 @@ This architecture keeps data handling performant while maintaining a responsive,
 - Light / dark / high-contrast **themes**
 - **Automatic updates** on Windows (WinSparkle), with a manual **"Check for updates"** button in the top bar; a green badge appears next to the version number when a new release is available — click it to update
 - **Always-on-top pin** in the title bar (Windows, Linux/X11, macOS), persisted across restarts
+- **Offline low-res basemap**: embedded Natural Earth 1:50m world land polygons (coastlines and islands), selectable in the map layers menu, works without network
 - Portable executable, installer and zip distributions
 
 ## 📸 Screenshots
@@ -133,7 +134,7 @@ KikAis receives AIS from an RTL-SDR dongle (V3, V4 / V4L RTL-SDR Blog and generi
 
 1. **Install the Windows USB driver** (once). Plug in the dongle and install a WinUSB driver with [Zadig](https://zadig.akeo.ie/) — select **"Bulk-In, Interface (Interface 0)"** and check the USB ID shows `0BDA 2838`. On Linux, install the system `librtlsdr` package and its udev rules (`apt install librtlsdr-dev`), and blacklist the DVB-T driver (`dvb_usb_rtl28xxu`).
 2. In the **Reception** tab, click **+**, choose **RTL-SDR**, pick your dongle (auto gain is recommended) and the channels, then **Add**.
-3. On first use, the app will **automatically download AIS-catcher** (~2 MB) from GitHub. You can also point to an existing installation if you prefer. The RTL-SDR Blog V4 driver DLLs are copied automatically for full compatibility.
+3. Windows releases **bundle AIS-catcher v0.71** (with its license files and `THIRD_PARTY_NOTICES.md`) so RTL-SDR works offline out of the box. In development builds where it is absent, the app automatically downloads it from GitHub on first use, or you can point to an existing installation. The RTL-SDR Blog V4 driver DLLs are included for full compatibility.
 4. Tick the source, press **Start**, and decoded vessels appear on the map / in the log. The Reception console also logs the dongle's lifecycle (opening, connected with frequency / sample rate / gain / channels, errors, stream closed, disconnected).
 
 An antenna tuned for the marine VHF band (with a proper ground) is required for usable range; the stock mini-whip works only for very close vessels.
@@ -180,6 +181,7 @@ Shipped changes are listed in [CHANGELOG.md](CHANGELOG.md).
 - **Forwarding filters**: extend per-destination filtering beyond AIS message type (geographic zone, vessel, etc.).
 - **Minified/compact mode**: add a compact window mode with its always-on-top pin retained in the title bar.
 - **Other platforms**: improve macOS, iOS and Android compatibility.
+- **Changelog**: Display changelog between updates
 
 ## 🤝 Contributing
 
@@ -194,4 +196,4 @@ If you like KikAis and want to support its development, you can buy me a coffee:
 
 ## 📄 License
 
-KikAis is distributed under a **custom source-available license**: you may freely use the software, but you may **not** copy, redistribute, or resell it — in whole or in part, free or for profit. See [LICENSE](LICENSE) for the full terms.
+KikAis is distributed under a **custom source-available license**: you may freely use the software, but you may **not** copy, redistribute, or resell it — in whole or in part, free or for profit. See [LICENSE](LICENSE) for the full terms. Bundled third-party components (AIS-catcher, RTL-SDR Blog DLLs) remain under their own licenses, documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

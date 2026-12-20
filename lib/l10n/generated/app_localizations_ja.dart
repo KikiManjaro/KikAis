@@ -957,6 +957,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get basemapEsriStreets => 'Esri ワールドストリートマップ';
 
   @override
+  String get basemapOffline => 'オフライン（低解像度）';
+
+  @override
   String get decoderInputLabel => '1 つ以上の NMEA AIS 文を貼り付けるか入力してください';
 
   @override

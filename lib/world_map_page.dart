@@ -14,6 +14,7 @@ import 'l10n/country_names.dart';
 import 'l10n_ext.dart';
 import 'onboarding/onboarding_tour.dart';
 import 'mid_countries.dart';
+import 'offline_basemap.dart';
 import 'themes.dart';
 import 'widgets.dart';
 
@@ -437,6 +438,17 @@ class WorldMapPageState extends State<WorldMapPage> {
         ? baseMapById(defaultBasemapIdFor(settings.appTheme))
         : baseMapById(settings.basemapId);
     final boats = boatManager.sendToMap ? _visibleBoats() : const <Boat>[];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isHighContrast = settings.appTheme == AppTheme.highContrast;
+    final offlineOcean = isHighContrast
+        ? Colors.black
+        : (isDark ? const Color(0xFF0E1A24) : const Color(0xFFDCEAF4));
+    final offlineLand = isHighContrast
+        ? const Color(0xFF1C1C1C)
+        : (isDark ? const Color(0xFF263640) : const Color(0xFFE9E4D6));
+    final offlineBorder = isHighContrast
+        ? Colors.white
+        : (isDark ? const Color(0xFF58707E) : const Color(0xFFB5AE9B));
 
     return Scaffold(
       appBar: AppBar(
@@ -581,18 +593,32 @@ class WorldMapPageState extends State<WorldMapPage> {
             options: MapOptions(
               initialCenter: const LatLng(48.8566, 2.3522),
               initialZoom: 5.0,
+              // Stop the map on pointer release instead of letting flutter_map's
+              // fling inertia slide it away.
+              interactionOptions: const InteractionOptions(
+                flags: InteractiveFlag.all & ~InteractiveFlag.flingAnimation,
+              ),
+              backgroundColor: baseMap.offline
+                  ? offlineOcean
+                  : const Color(0xFFE0E0E0),
               onPositionChanged: (camera, hasGesture) {
                 _zoom = camera.zoom;
               },
             ),
             children: [
-              TileLayer(
-                urlTemplate: baseMap.urlTemplate,
-                subdomains: baseMap.subdomains,
-                tileProvider:
-                    widget.tileProvider ?? CancellableNetworkTileProvider(),
-                userAgentPackageName: 'com.kikimanjaro.kikais',
-              ),
+              if (baseMap.offline)
+                OfflineWorldLayer(
+                  landColor: offlineLand,
+                  borderColor: offlineBorder,
+                )
+              else
+                TileLayer(
+                  urlTemplate: baseMap.urlTemplate,
+                  subdomains: baseMap.subdomains,
+                  tileProvider:
+                      widget.tileProvider ?? CancellableNetworkTileProvider(),
+                  userAgentPackageName: 'com.kikimanjaro.kikais',
+                ),
               BoatMapLayer(
                 boats: boats,
                 clusterEnabled: clusterEnabled,

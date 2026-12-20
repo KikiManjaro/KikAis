@@ -586,10 +586,10 @@ class _SimulationPageState extends State<SimulationPage> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 12,
-                      runSpacing: 4,
+                      runSpacing: 12,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _searchCombo<int>(
@@ -801,7 +801,7 @@ class _SimulationPageState extends State<SimulationPage> {
                 padding: const EdgeInsets.all(12),
                 child: Wrap(
                   spacing: 16,
-                  runSpacing: 4,
+                  runSpacing: 12,
                   children: [
                     _switchTile(
                       context.l10n.simVarySpeed,
@@ -856,7 +856,7 @@ class _SimulationPageState extends State<SimulationPage> {
                 padding: const EdgeInsets.all(12),
                 child: Wrap(
                   spacing: 16,
-                  runSpacing: 4,
+                  runSpacing: 12,
                   children: [
                     _multiField(_safetyTextsC, context.l10n.simSafetyTexts),
                     _multiField(

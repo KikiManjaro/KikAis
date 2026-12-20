@@ -309,6 +309,7 @@
   "basemapOpenTopo": "OpenTopoMap",
   "basemapEsriSatellite": "Esri-satelliet",
   "basemapEsriStreets": "Esri World Street Map",
+  "basemapOffline": "Offline (lage resolutie)",
 
   "decoderInputLabel": "Plak of schrijf één of meer NMEA AIS-zinnen",
   "decoderValidateChecksums": "Checksums valideren",

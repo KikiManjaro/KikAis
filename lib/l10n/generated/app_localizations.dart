@@ -1878,6 +1878,12 @@ abstract class AppLocalizations {
   /// **'Esri World Street Map'**
   String get basemapEsriStreets;
 
+  /// No description provided for @basemapOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline (low-res)'**
+  String get basemapOffline;
+
   /// No description provided for @decoderInputLabel.
   ///
   /// In en, this message translates to:

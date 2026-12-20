@@ -15,11 +15,18 @@ void main() {
     expect(defaultBasemapIdFor(AppTheme.highContrast), 'carto-dark');
   });
 
-  test('every basemap has a usable URL template', () {
-    for (final b in kBaseMaps) {
+  test('every online basemap has a usable URL template', () {
+    for (final b in kBaseMaps.where((b) => !b.offline)) {
       expect(b.urlTemplate, isNotEmpty);
       expect(b.attribution, isNotEmpty);
       expect(b.urlTemplate, contains('{z}'));
     }
+  });
+
+  test('offline basemap is embedded and has no tile URL', () {
+    final offline = baseMapById('offline-lowres');
+    expect(offline.offline, isTrue);
+    expect(offline.urlTemplate, isEmpty);
+    expect(offline.attribution, isNotEmpty);
   });
 }

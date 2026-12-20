@@ -12,6 +12,9 @@ class BaseMap {
   /// Whether the style is visually dark (used to pick a good default).
   final bool dark;
 
+  /// True for the embedded vector basemap that needs no network tiles.
+  final bool offline;
+
   const BaseMap({
     required this.id,
     required this.label,
@@ -19,6 +22,7 @@ class BaseMap {
     required this.attribution,
     this.subdomains = const [],
     this.dark = false,
+    this.offline = false,
   });
 }
 
@@ -77,6 +81,13 @@ const List<BaseMap> kBaseMaps = [
         'MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles © Esri',
   ),
+  BaseMap(
+    id: 'offline-lowres',
+    label: 'Offline (low-res)',
+    urlTemplate: '',
+    attribution: 'Natural Earth (public domain)',
+    offline: true,
+  ),
 ];
 
 /// Resolves a basemap by id, falling back to a sensible default.
@@ -97,6 +108,7 @@ String basemapLabel(BaseMap b, AppLocalizations l10n) => switch (b.id) {
   'opentopomap' => l10n.basemapOpenTopo,
   'esri-satellite' => l10n.basemapEsriSatellite,
   'esri-streets' => l10n.basemapEsriStreets,
+  'offline-lowres' => l10n.basemapOffline,
   _ => b.label,
 };
 

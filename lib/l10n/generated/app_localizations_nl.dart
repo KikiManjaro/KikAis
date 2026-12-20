@@ -968,6 +968,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get basemapEsriStreets => 'Esri World Street Map';
 
   @override
+  String get basemapOffline => 'Offline (lage resolutie)';
+
+  @override
   String get decoderInputLabel => 'Plak of schrijf één of meer NMEA AIS-zinnen';
 
   @override

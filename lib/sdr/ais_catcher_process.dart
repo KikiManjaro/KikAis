@@ -20,18 +20,32 @@ class AisCatcherProcess {
   /// started and the RTL-SDR feed type is unavailable.
   static String? exePath;
 
-  /// Resolves the path to the RTL-SDR DLL directory (next to the app).
-  static String get _rtlsdrDllDir =>
-      '${Directory.current.path}\\resources\\rtlsdr\\windows';
+  static String get _separator => Platform.pathSeparator;
+
+  static String get _executableDir =>
+      File(Platform.resolvedExecutable).parent.path;
+
+  /// Directories that may contain the RTL-SDR Blog DLLs: the source tree in
+  /// development, next to the app resources, or directly beside the app
+  /// executable in an installed release.
+  static Iterable<String> get _rtlsdrDllDirs sync* {
+    final sep = _separator;
+    yield '${Directory.current.path}${sep}resources${sep}rtlsdr${sep}windows';
+    final exeDir = _executableDir;
+    yield '$exeDir${sep}resources${sep}rtlsdr${sep}windows';
+    yield exeDir;
+  }
 
   /// Looks for ais-catcher.exe in a handful of well-known locations and
   /// caches the result in [exePath]. Returns the resolved path or null.
   static String? findExecutable() {
     if (exePath != null && File(exePath!).existsSync()) return exePath;
 
+    final sep = _separator;
     final candidates = [
-      '${Directory.current.path}\\tools\\ais-catcher\\ais-catcher.exe',
-      '${Directory.current.path}\\build\\windows\\x64\\runner\\Release\\ais-catcher.exe',
+      '$_executableDir${sep}ais-catcher.exe',
+      '${Directory.current.path}${sep}tools${sep}ais-catcher${sep}ais-catcher.exe',
+      '${Directory.current.path}${sep}build${sep}windows${sep}x64${sep}runner${sep}Release${sep}ais-catcher.exe',
     ];
 
     for (final path in candidates) {
@@ -205,22 +219,46 @@ class AisCatcherProcess {
     }
   }
 
-  /// Extracts the AIS-catcher release zip into [destDir], flattening the
-  /// leading archive directory. Path components are sanitized so a crafted
-  /// archive cannot write outside [destDir]. Exposed for tests.
+  /// Extracts the AIS-catcher release zip into [destDir]. When every entry
+  /// lives under one shared top-level folder (e.g. `ais-catcher-x64/`), that
+  /// folder is stripped; archives that already have root files keep their
+  /// subdirectories (`Licenses/`, `plugins/`, ...). Path components are
+  /// sanitized so a crafted archive cannot write outside [destDir]. Exposed
+  /// for tests.
   static void extractZipBytes(Uint8List bytes, Directory destDir) {
     final archive = ZipDecoder().decodeBytes(bytes);
-    for (final file in archive) {
-      if (!file.isFile) continue;
-      final parts = file.name.replaceAll('\\', '/').split('/');
-      // Flatten: skip leading directory component if present.
-      final flatParts = parts.length > 1 ? parts.sublist(1) : parts;
-      final safeParts = flatParts.where(
-        (part) =>
-            part.isNotEmpty &&
-            part != '.' &&
-            part != '..' &&
-            !part.contains(':'),
+    final files = archive.where((file) => file.isFile).toList();
+    String? stripPrefix;
+    var allNested = files.isNotEmpty;
+    final topLevels = <String>{};
+    for (final file in files) {
+      final parts = file.name
+          .replaceAll('\\', '/')
+          .split('/')
+          .where((part) => part.isNotEmpty)
+          .toList();
+      if (parts.length < 2) {
+        allNested = false;
+        break;
+      }
+      topLevels.add(parts.first);
+    }
+    if (allNested && topLevels.length == 1) {
+      stripPrefix = topLevels.first;
+    }
+    for (final file in files) {
+      final parts = file.name
+          .replaceAll('\\', '/')
+          .split('/')
+          .where((part) => part.isNotEmpty)
+          .toList();
+      if (stripPrefix != null &&
+          parts.isNotEmpty &&
+          parts.first == stripPrefix) {
+        parts.removeAt(0);
+      }
+      final safeParts = parts.where(
+        (part) => part != '.' && part != '..' && !part.contains(':'),
       );
       final flatName = safeParts.join(Platform.pathSeparator);
       if (flatName.isEmpty) continue;
@@ -231,16 +269,19 @@ class AisCatcherProcess {
   }
 
   /// Copies the RTL-SDR DLLs (rtlsdr.dll, pthreadVC2.dll, msvcr100.dll) from
-  /// [resources/rtlsdr/windows] to [targetDir] so ais-catcher can talk to the
-  /// Blog V4 dongle.
+  /// the source tree or next to the app executable to [targetDir] so
+  /// ais-catcher can talk to the Blog V4 dongle.
   static Future<void> _copyRtlsdrDlls(String targetDir) async {
     const dllNames = ['rtlsdr.dll', 'pthreadVC2.dll', 'msvcr100.dll'];
-    final srcDir = _rtlsdrDllDir;
+    final sep = _separator;
     for (final dll in dllNames) {
-      final src = File('$srcDir\\$dll');
-      final dst = File('$targetDir\\$dll');
-      if (src.existsSync()) {
-        await src.copy(dst.path);
+      final dst = File('$targetDir$sep$dll');
+      for (final srcDir in _rtlsdrDllDirs) {
+        final src = File('$srcDir$sep$dll');
+        if (src.existsSync()) {
+          await src.copy(dst.path);
+          break;
+        }
       }
     }
   }

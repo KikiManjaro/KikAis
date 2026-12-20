@@ -309,6 +309,7 @@
   "basemapOpenTopo": "OpenTopoMap",
   "basemapEsriSatellite": "Esri 卫星影像",
   "basemapEsriStreets": "Esri 世界街道地图",
+  "basemapOffline": "离线（低分辨率）",
 
   "decoderInputLabel": "粘贴或输入一条或多条 NMEA AIS 语句",
   "decoderValidateChecksums": "校验校验和",

@@ -57,10 +57,10 @@ foreach(rtlsdr_dll IN ITEMS rtlsdr.dll pthreadVC2.dll msvcr100.dll)
   endif()
 endforeach()
 
-# Bundle ais-catcher.exe (the external AIS decoder) and the RTL-SDR drivers
-# it needs for Blog V4 compatibility. The binary is fetched by
-# scripts/fetch_ais_catcher.ps1; when absent the build succeeds and the app
-# simply reports that RTL-SDR is unavailable.
+# Bundle ais-catcher.exe (the external AIS decoder), its runtime DLLs and its
+# license files. The binary is fetched by scripts/fetch_ais_catcher.ps1; when
+# absent the build succeeds and the app simply reports that RTL-SDR is
+# unavailable.
 set(AIS_CATCHER_DIR "${CMAKE_SOURCE_DIR}/../tools/ais-catcher")
 if(EXISTS "${AIS_CATCHER_DIR}/ais-catcher.exe")
   add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
@@ -69,16 +69,36 @@ if(EXISTS "${AIS_CATCHER_DIR}/ais-catcher.exe")
       "$<TARGET_FILE_DIR:${BINARY_NAME}>/ais-catcher.exe"
     COMMENT "Bundling ais-catcher.exe"
   )
-  # Copy the RTL-SDR drivers next to ais-catcher (same directory as the exe)
-  # so it can find rtlsdr.dll at runtime.
-  foreach(rtlsdr_dll IN ITEMS rtlsdr.dll pthreadVC2.dll msvcr100.dll)
-    if(EXISTS "${RTLSDR_BLOG_DIR}/${rtlsdr_dll}")
-      add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-          "${RTLSDR_BLOG_DIR}/${rtlsdr_dll}"
-          "$<TARGET_FILE_DIR:${BINARY_NAME}>/${rtlsdr_dll}"
-        COMMENT "Bundling ${rtlsdr_dll} for ais-catcher"
-      )
-    endif()
+  # AIS-catcher's runtime dependencies (libusb, pthread, crypto, ...) plus the
+  # RTL-SDR Blog drivers copied next to the executable by the fetch script.
+  file(GLOB AIS_CATCHER_DLLS "${AIS_CATCHER_DIR}/*.dll")
+  foreach(ais_dll IN LISTS AIS_CATCHER_DLLS)
+    get_filename_component(ais_dll_name "${ais_dll}" NAME)
+    add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${ais_dll}"
+        "$<TARGET_FILE_DIR:${BINARY_NAME}>/${ais_dll_name}"
+      COMMENT "Bundling ${ais_dll_name} for ais-catcher"
+    )
   endforeach()
+  if(EXISTS "${AIS_CATCHER_DIR}/Licenses")
+    add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${AIS_CATCHER_DIR}/Licenses"
+        "$<TARGET_FILE_DIR:${BINARY_NAME}>/Licenses"
+      COMMENT "Bundling AIS-catcher license files"
+    )
+  endif()
+endif()
+
+# Bundle the third-party notices alongside the executable (also covers the
+# RTL-SDR Blog DLLs bundled above).
+set(THIRD_PARTY_NOTICES "${CMAKE_SOURCE_DIR}/../THIRD_PARTY_NOTICES.md")
+if(EXISTS "${THIRD_PARTY_NOTICES}")
+  add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "${THIRD_PARTY_NOTICES}"
+      "$<TARGET_FILE_DIR:${BINARY_NAME}>/THIRD_PARTY_NOTICES.md"
+    COMMENT "Bundling THIRD_PARTY_NOTICES.md"
+  )
 endif()

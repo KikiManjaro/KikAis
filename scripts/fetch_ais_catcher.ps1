@@ -1,84 +1,72 @@
-# fetch_ais_catcher.ps1 — Downloads the latest AIS-catcher release binary
-# for Windows and places it in tools/ais-catcher/ alongside the RTL-SDR
-# drivers needed for Blog V4 compatibility.
+# fetch_ais_catcher.ps1 - Downloads a pinned AIS-catcher release binary for
+# Windows and places it in tools/ais-catcher/ alongside the RTL-SDR drivers
+# needed for Blog V4 compatibility.
+#
+# The tag and archive are pinned and verified by SHA-256 so the Windows
+# release bundles a known, reproducible executable. AIS-catcher is GPLv3:
+# the release package must keep its `Licenses/` folder and
+# THIRD_PARTY_NOTICES.md (the Windows runner CMake copies both).
 #
 # Usage: .\scripts\fetch_ais_catcher.ps1
-# Run from the project root (where pubspec.yaml lives).
-
 $ErrorActionPreference = "Stop"
 
-$targetDir = "tools\ais-catcher"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location -LiteralPath $repoRoot
+
+$tag = "v0.71"
+$assetName = "AIS-catcher.x64.zip"
+$expectedSha256 = "204f1902a352e7badbbdb72e7ee4ca331d322dcfe2bacf0ccb20c87db1a88b5b"
+$url = "https://github.com/jvde-github/AIS-catcher/releases/download/$tag/$assetName"
+$targetDir = Join-Path $repoRoot "tools\ais-catcher"
+$marker = Join-Path $targetDir ".version"
+
+if (
+  (Test-Path -LiteralPath $marker) -and
+  ((Get-Content -LiteralPath $marker -Raw).Trim() -eq $tag) -and
+  (Test-Path -LiteralPath (Join-Path $targetDir "ais-catcher.exe"))
+) {
+  Write-Host "AIS-catcher $tag already present in $targetDir"
+  exit 0
+}
+
+if (Test-Path -LiteralPath $targetDir) {
+  Remove-Item -LiteralPath $targetDir -Recurse -Force
+}
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 
-# Get the latest release tag from GitHub.
-$apiUrl = "https://api.github.com/repos/jvde-github/AIS-catcher/releases/latest"
-try {
-    $release = Invoke-RestMethod -Uri $apiUrl -UseBasicParsing
-} catch {
-    Write-Error "Failed to fetch latest release info from GitHub: $_"
-    exit 1
+$zipPath = Join-Path $env:TEMP "ais-catcher-$tag.zip"
+Write-Host "Downloading AIS-catcher $tag ($assetName)..."
+Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+
+$sha = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLower()
+if ($sha -ne $expectedSha256) {
+  Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
+  throw "sha256 mismatch for $assetName`: expected $expectedSha256, got $sha"
 }
-
-$tagName = $release.tag_name
-Write-Host "Latest AIS-catcher release: $tagName"
-
-# Find the Windows x64 asset.
-$asset = $release.assets | Where-Object {
-    $_.name -match "windows.*x64" -or $_.name -match "win.*x64"
-} | Select-Object -First 1
-
-if (-not $asset) {
-    # Fallback: look for any zip asset.
-    $asset = $release.assets | Where-Object {
-        $_.name -match "\.zip$"
-    } | Select-Object -First 1
-}
-
-if (-not $asset) {
-    Write-Error "No Windows x64 asset found in release $tagName"
-    Write-Host "Available assets:"
-    $release.assets | ForEach-Object { Write-Host "  $($_.name)" }
-    exit 1
-}
-
-Write-Host "Downloading $($asset.name)..."
-$zipPath = "$env:TEMP\ais-catcher-$tagName.zip"
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zipPath -UseBasicParsing
+Write-Host "sha256 OK"
 
 Write-Host "Extracting to $targetDir..."
 Expand-Archive -Path $zipPath -DestinationPath $targetDir -Force
-Remove-Item $zipPath -Force
+Remove-Item -LiteralPath $zipPath -Force
 
-# Verify ais-catcher.exe exists.
-$exe = Get-ChildItem -Path $targetDir -Recurse -Filter "ais-catcher.exe" | Select-Object -First 1
-if (-not $exe) {
-    # Maybe the zip extracted to a subdirectory; move contents up.
-    $subdir = Get-ChildItem -Path $targetDir -Directory | Select-Object -First 1
-    if ($subdir) {
-        Move-Item -Path "$($subdir.FullName)\*" -Destination $targetDir -Force
-        Remove-Item -Path $subdir.FullName -Recurse -Force -ErrorAction SilentlyContinue
-    }
-    $exe = Get-ChildItem -Path $targetDir -Recurse -Filter "ais-catcher.exe" | Select-Object -First 1
+$exe = Join-Path $targetDir "ais-catcher.exe"
+if (-not (Test-Path -LiteralPath $exe)) {
+  throw "ais-catcher.exe not found in $targetDir after extracting $assetName"
 }
+Write-Host "ais-catcher.exe found at: $exe"
 
-if ($exe) {
-    Write-Host "ais-catcher.exe found at: $($exe.FullName)"
-} else {
-    Write-Warning "ais-catcher.exe not found in $targetDir — check the release archive structure."
-    Write-Host "Contents of $targetDir :"
-    Get-ChildItem -Path $targetDir -Recurse | ForEach-Object { Write-Host "  $($_.FullName)" }
-}
-
-# Copy RTL-SDR drivers next to ais-catcher.exe for Blog V4 compatibility.
-$rtlsdrDir = "resources\rtlsdr\windows"
+# Copy the RTL-SDR Blog drivers next to ais-catcher.exe for Blog V4
+# compatibility (overrides the generic rtlsdr.dll from the archive).
+$rtlsdrDir = Join-Path $repoRoot "resources\rtlsdr\windows"
 foreach ($dll in @("rtlsdr.dll", "pthreadVC2.dll", "msvcr100.dll")) {
-    $src = Join-Path $rtlsdrDir $dll
-    if (Test-Path $src) {
-        Copy-Item -Path $src -Destination $targetDir -Force
-        Write-Host "Copied $dll to $targetDir"
-    } else {
-        Write-Warning "$dll not found at $src — run fetch_rtlsdr_drivers.ps1 first."
-    }
+  $src = Join-Path $rtlsdrDir $dll
+  if (Test-Path -LiteralPath $src) {
+    Copy-Item -LiteralPath $src -Destination (Join-Path $targetDir $dll) -Force
+    Write-Host "Copied $dll to tools\ais-catcher"
+  } else {
+    Write-Warning "$dll not found at $src - run fetch_rtlsdr_drivers.ps1 first."
+  }
 }
 
-Write-Host "Done. ais-catcher is ready at $targetDir"
+Set-Content -LiteralPath $marker -Value $tag -NoNewline
+Write-Host "Done. AIS-catcher $tag is ready at $targetDir"

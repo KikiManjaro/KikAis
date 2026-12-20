@@ -971,6 +971,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get basemapEsriStreets => 'Esri World Street Map';
 
   @override
+  String get basemapOffline => 'Офлайн (низкое разрешение)';
+
+  @override
   String get decoderInputLabel =>
       'Вставьте или введите одно или несколько предложений NMEA AIS';
 

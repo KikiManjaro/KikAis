@@ -4,6 +4,17 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- Embedded offline low-resolution vector basemap (`Offline (low-res)` in the map layers menu), using Natural Earth 1:50m land polygons
+- Windows release bundles AIS-catcher v0.71 with its runtime libraries, GPL notices and `THIRD_PARTY_NOTICES.md` for offline RTL-SDR reception
+
+### Changed
+- Improved spacing of the simulation form fields
+
+### Fixed
+- Offline basemap panning no longer stalls over Europe (even-odd polygon fill avoids a per-frame `Path.combine` on the Africa/Eurasia land polygon)
+- Map dragging stops on pointer release (disabled `flutter_map` fling inertia)
+
 ## [2.9.0] - 2026-12-20
 
 ### Added

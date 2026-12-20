@@ -309,6 +309,7 @@
   "basemapOpenTopo": "OpenTopoMap",
   "basemapEsriSatellite": "Спутник Esri",
   "basemapEsriStreets": "Esri World Street Map",
+  "basemapOffline": "Офлайн (низкое разрешение)",
 
   "decoderInputLabel": "Вставьте или введите одно или несколько предложений NMEA AIS",
   "decoderValidateChecksums": "Проверять контрольные суммы",

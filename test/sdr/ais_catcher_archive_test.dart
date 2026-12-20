@@ -42,4 +42,21 @@ void main() {
     expect(File('${dest.path}/absolute.txt').existsSync(), isTrue);
     expect(File('${dest.path}/ais-catcher.exe').existsSync(), isTrue);
   });
+
+  test('keeps subdirectories of an archive with root-level files', () {
+    final temp = Directory.systemTemp.createTempSync('kikais_zip_root');
+    addTearDown(() {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+    });
+
+    final archive = Archive()
+      ..add(ArchiveFile.string('AIS-catcher.exe', 'exe'))
+      ..add(ArchiveFile.string('Licenses/AIS-catcher', 'gpl'))
+      ..add(ArchiveFile.string('plugins/tool.pjs', 'plugin'));
+    AisCatcherProcess.extractZipBytes(ZipEncoder().encodeBytes(archive), temp);
+
+    expect(File('${temp.path}/AIS-catcher.exe').readAsStringSync(), 'exe');
+    expect(File('${temp.path}/Licenses/AIS-catcher').readAsStringSync(), 'gpl');
+    expect(File('${temp.path}/plugins/tool.pjs').readAsStringSync(), 'plugin');
+  });
 }

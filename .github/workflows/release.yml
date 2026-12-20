@@ -67,6 +67,10 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Fetch bundled AIS-catcher
+        shell: pwsh
+        run: ./scripts/fetch_ais_catcher.ps1
+
       - name: Build Windows release
         run: flutter build windows --release
 

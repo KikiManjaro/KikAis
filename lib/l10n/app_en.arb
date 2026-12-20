@@ -309,6 +309,7 @@
   "basemapOpenTopo": "OpenTopoMap",
   "basemapEsriSatellite": "Esri Satellite",
   "basemapEsriStreets": "Esri World Street Map",
+  "basemapOffline": "Offline (low-res)",
 
   "decoderInputLabel": "Paste or write one or more NMEA AIS sentences",
   "decoderValidateChecksums": "Validate checksums",

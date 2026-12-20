@@ -309,6 +309,7 @@
   "basemapOpenTopo": "OpenTopoMap",
   "basemapEsriSatellite": "Esri 衛星画像",
   "basemapEsriStreets": "Esri ワールドストリートマップ",
+  "basemapOffline": "オフライン（低解像度）",
 
   "decoderInputLabel": "1 つ以上の NMEA AIS 文を貼り付けるか入力してください",
   "decoderValidateChecksums": "チェックサムを検証",
