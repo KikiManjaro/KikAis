@@ -22,6 +22,7 @@ void main() {
     expect(restored.port, 4000);
     expect(restored.enabled, isFalse);
     expect(restored.sendFormat, NmeaFormat.passthrough);
+    expect(restored.allowedTypes, isEmpty);
   });
 
   test('TargetConfig round-trips the send format', () {

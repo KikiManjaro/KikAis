@@ -17,6 +17,10 @@ class TargetConfig {
   /// Source id used when [sendFormat] is [NmeaFormat.tag].
   final String? tagSourceId;
 
+  /// When non-empty, only these AIS message types (1-27) are forwarded to
+  /// this destination. Empty means every type is allowed.
+  final Set<int> allowedTypes;
+
   const TargetConfig({
     required this.id,
     required this.name,
@@ -26,6 +30,7 @@ class TargetConfig {
     this.enabled = true,
     this.sendFormat = NmeaFormat.passthrough,
     this.tagSourceId,
+    this.allowedTypes = const {},
   });
 
   TargetConfig copyWith({
@@ -36,6 +41,7 @@ class TargetConfig {
     bool? enabled,
     NmeaFormat? sendFormat,
     String? tagSourceId,
+    Set<int>? allowedTypes,
   }) => TargetConfig(
     id: id,
     name: name ?? this.name,
@@ -45,6 +51,7 @@ class TargetConfig {
     enabled: enabled ?? this.enabled,
     sendFormat: sendFormat ?? this.sendFormat,
     tagSourceId: tagSourceId ?? this.tagSourceId,
+    allowedTypes: allowedTypes ?? this.allowedTypes,
   );
 
   Map<String, dynamic> toJson() => {
@@ -56,6 +63,7 @@ class TargetConfig {
     'enabled': enabled,
     'sendFormat': sendFormat.name,
     'tagSourceId': tagSourceId,
+    'allowedTypes': allowedTypes.toList()..sort(),
   };
 
   factory TargetConfig.fromJson(Map<String, dynamic> json) => TargetConfig(
@@ -73,6 +81,12 @@ class TargetConfig {
       orElse: () => NmeaFormat.passthrough,
     ),
     tagSourceId: json['tagSourceId'] as String?,
+    allowedTypes:
+        (json['allowedTypes'] as List?)
+            ?.whereType<int>()
+            .where((type) => type >= 1 && type <= 27)
+            .toSet() ??
+        const {},
   );
 
   static String newId() => 't${DateTime.now().microsecondsSinceEpoch}';

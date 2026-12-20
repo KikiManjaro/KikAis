@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'perf_probe.dart';
 
-import 'ais/ais_decoder.dart' show NmeaFormat, applyNmeaFormat;
+import 'ais/ais_decoder.dart' show NmeaFormat, NmeaSentence, applyNmeaFormat;
 import 'ais/src/nmea/nmea_format.dart' show nmeaLines;
 import 'target_config.dart';
 
@@ -110,6 +110,94 @@ class FeedStatus {
   );
 }
 
+/// Whether [line] may be forwarded to [config]. A target without an
+/// [TargetConfig.allowedTypes] filter accepts everything; non-AIS and
+/// unparseable lines pass through so status and metadata lines are not lost.
+/// [messageType] overrides parsing when the type is already known (for
+/// example on the second fragment of a multi-part message).
+bool shouldForwardToTarget(
+  String line,
+  TargetConfig config, {
+  int? messageType,
+}) {
+  if (config.allowedTypes.isEmpty) return true;
+  final type = messageType ?? tryExtractAisMessageType(line);
+  if (type == null) return true;
+  return config.allowedTypes.contains(type);
+}
+
+/// Extracts the AIS message type (the first 6 payload bits) from a single
+/// NMEA sentence without decoding the whole message. Returns null for
+/// non-AIS lines and malformed payloads. Fragments after the first do not
+/// carry the type; use [AisTypeTracker] for multi-fragment traffic.
+int? tryExtractAisMessageType(String line) {
+  final sentence = NmeaSentence.tryParse(line.trim());
+  if (sentence == null) return null;
+  return _aisTypeFromPayload(sentence.payload);
+}
+
+int? _aisTypeFromPayload(String payload) {
+  if (payload.isEmpty) return null;
+  final c = payload.codeUnitAt(0);
+  final int value;
+  if (c >= 48 && c <= 87) {
+    value = c - 48;
+  } else if (c >= 96 && c <= 119) {
+    value = c - 56;
+  } else {
+    return null;
+  }
+  return value >= 1 && value <= 27 ? value : null;
+}
+
+/// Tracks the message type of in-flight multi-fragment messages so that
+/// fragments 2..n are filtered like their first fragment. Entries expire
+/// after a short delay if a message never completes.
+class AisTypeTracker {
+  static const _ttl = Duration(seconds: 10);
+  final Map<String, _PendingType> _pending = {};
+
+  int? resolve(String line, {String scope = ''}) {
+    final sentence = NmeaSentence.tryParse(line.trim());
+    if (sentence == null) return null;
+    if (sentence.fragmentCount <= 1) {
+      return _aisTypeFromPayload(sentence.payload);
+    }
+    final key =
+        '$scope|${sentence.talker}|${sentence.sequentialId}|'
+        '${sentence.channel}|${sentence.fragmentCount}';
+    final now = DateTime.now();
+    if (sentence.fragmentNumber == 1) {
+      _prune(now);
+      final type = _aisTypeFromPayload(sentence.payload);
+      _pending[key] = _PendingType(type, now.add(_ttl));
+      return type;
+    }
+    final pending = _pending[key];
+    if (pending == null || pending.expiresAt.isBefore(now)) {
+      _pending.remove(key);
+      return null;
+    }
+    if (sentence.fragmentNumber >= sentence.fragmentCount) {
+      _pending.remove(key);
+    }
+    return pending.type;
+  }
+
+  void clear() => _pending.clear();
+
+  void _prune(DateTime now) {
+    _pending.removeWhere((_, entry) => entry.expiresAt.isBefore(now));
+  }
+}
+
+class _PendingType {
+  final int? type;
+  final DateTime expiresAt;
+
+  const _PendingType(this.type, this.expiresAt);
+}
+
 /// Receives AIS frames from feeds (reception) and forwards them to every
 /// enabled [TargetConfig] (send).
 class ForwarderService {
@@ -136,7 +224,11 @@ class ForwarderService {
   final ValueNotifier<Map<String, FeedStatus>> feedStatuses = ValueNotifier({});
   final Map<String, _TargetConnection> _targets = {};
   final Map<String, FeedStatus> _pendingStatuses = {};
+  final AisTypeTracker _typeTracker = AisTypeTracker();
   Timer? _statusUpdateTimer;
+
+  bool get _hasTypeFilters =>
+      _targets.values.any((t) => t.config.allowedTypes.isNotEmpty);
 
   List<TargetConfig> configuredTargets = [];
   bool _running = false;
@@ -214,6 +306,7 @@ class ForwarderService {
       await t.disconnect();
     }
     _targets.clear();
+    _typeTracker.clear();
     _statusUpdateTimer?.cancel();
     _statusUpdateTimer = null;
     _pendingStatuses.clear();
@@ -225,8 +318,13 @@ class ForwarderService {
   /// target's configured frame format. Multi-fragment messages arrive as
   /// several lines and are forwarded one sentence at a time.
   Future<void> _send(String line) async {
+    final tracker = _hasTypeFilters ? AisTypeTracker() : null;
     for (final frame in nmeaLines(line)) {
+      final type = tracker?.resolve(frame, scope: 'raw');
       for (final t in _targets.values) {
+        if (!shouldForwardToTarget(frame, t.config, messageType: type)) {
+          continue;
+        }
         final out = applyNmeaFormat(
           frame,
           t.config.sendFormat,
@@ -324,21 +422,18 @@ class ForwarderService {
         await feed.closed;
         if (_stopping || feed.isDisposed) break;
         _status(
-          LogMessage(
-            'feedDisconnected',
-            {'name': feed.name},
-            'Feed ${feed.name} disconnected. Reconnecting in 5s...',
-          ),
+          LogMessage('feedDisconnected', {
+            'name': feed.name,
+          }, 'Feed ${feed.name} disconnected. Reconnecting in 5s...'),
         );
         await Future<void>.delayed(reconnectDelay);
       } catch (e) {
         if (_stopping || feed.isDisposed) break;
         _status(
-          LogMessage(
-            'feedConnectFailed',
-            {'name': feed.name, 'error': '$e'},
-            'Failed to connect feed ${feed.name}: $e. Retrying in 5s...',
-          ),
+          LogMessage('feedConnectFailed', {
+            'name': feed.name,
+            'error': '$e',
+          }, 'Failed to connect feed ${feed.name}: $e. Retrying in 5s...'),
         );
         await Future<void>.delayed(reconnectDelay);
       }
@@ -357,7 +452,13 @@ class ForwarderService {
         );
         if (normalized.isEmpty) continue;
 
+        final type = _hasTypeFilters
+            ? _typeTracker.resolve(normalized, scope: feedName)
+            : null;
         for (final t in _targets.values) {
+          if (!shouldForwardToTarget(normalized, t.config, messageType: type)) {
+            continue;
+          }
           final out = applyNmeaFormat(
             normalized,
             t.config.sendFormat,
@@ -430,11 +531,10 @@ class _TargetConnection {
           (_) => _purgePeers(),
         );
         onStatus(
-          LogMessage(
-            'udpListening',
-            {'name': config.name, 'port': config.port},
-            'Target ${config.name}: UDP listening on port ${config.port}',
-          ),
+          LogMessage('udpListening', {
+            'name': config.name,
+            'port': config.port,
+          }, 'Target ${config.name}: UDP listening on port ${config.port}'),
         );
       case ForwardProtocol.udpClient:
         _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
@@ -469,11 +569,9 @@ class _TargetConnection {
             onDone: () {
               _clients.remove(client);
               onStatus(
-                LogMessage(
-                  'tcpClientDisconnected',
-                  {'name': config.name},
-                  'Target ${config.name}: client disconnected',
-                ),
+                LogMessage('tcpClientDisconnected', {
+                  'name': config.name,
+                }, 'Target ${config.name}: client disconnected'),
               );
             },
             onError: (Object e) => onStatus(
@@ -508,15 +606,11 @@ class _TargetConnection {
     final peer = _UdpPeer(datagram.address, datagram.port, now);
     _udpPeers[key] = peer;
     onStatus(
-      LogMessage(
-        'udpPeerAdded',
-        {
-          'name': config.name,
-          'address': peer.address.address,
-          'port': peer.port,
-        },
-        'Target ${config.name}: UDP peer ${peer.label} registered',
-      ),
+      LogMessage('udpPeerAdded', {
+        'name': config.name,
+        'address': peer.address.address,
+        'port': peer.port,
+      }, 'Target ${config.name}: UDP peer ${peer.label} registered'),
     );
   }
 

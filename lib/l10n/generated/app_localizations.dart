@@ -306,6 +306,42 @@ abstract class AppLocalizations {
   /// **'Send format'**
   String get sendFormat;
 
+  /// No description provided for @sendMessageTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Message types'**
+  String get sendMessageTypes;
+
+  /// No description provided for @sendMessageTypesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by number or name'**
+  String get sendMessageTypesSearch;
+
+  /// No description provided for @tooltipSendMessageTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Chooses which AIS message types this destination receives. All types by default.'**
+  String get tooltipSendMessageTypes;
+
+  /// No description provided for @sendMessageTypesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get sendMessageTypesAll;
+
+  /// No description provided for @sendMessageTypesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave All types selected to forward every message type, or pick the AIS types this destination may receive.'**
+  String get sendMessageTypesHint;
+
+  /// No description provided for @sendTypesFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'Message types: {count}'**
+  String sendTypesFiltered(Object count);
+
   /// No description provided for @onboardingWorkflowTitle.
   ///
   /// In en, this message translates to:

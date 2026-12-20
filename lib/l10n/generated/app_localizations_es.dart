@@ -105,6 +105,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sendFormat => 'Formato de envío';
 
   @override
+  String get sendMessageTypes => 'Tipos de mensajes';
+
+  @override
+  String get sendMessageTypesSearch => 'Buscar por número o nombre';
+
+  @override
+  String get tooltipSendMessageTypes =>
+      'Elige qué tipos de mensajes AIS recibe este destino. Todos los tipos por defecto.';
+
+  @override
+  String get sendMessageTypesAll => 'Todos los tipos';
+
+  @override
+  String get sendMessageTypesHint =>
+      'Deja Todos los tipos seleccionado para reenviar todos los mensajes, o elige los tipos AIS que este destino puede recibir.';
+
+  @override
+  String sendTypesFiltered(Object count) {
+    return 'Tipos de mensajes: $count';
+  }
+
+  @override
   String get onboardingWorkflowTitle => 'KikAis en tres pasos';
 
   @override

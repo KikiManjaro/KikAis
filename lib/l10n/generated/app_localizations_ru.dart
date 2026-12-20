@@ -105,6 +105,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sendFormat => 'Формат отправки';
 
   @override
+  String get sendMessageTypes => 'Типы сообщений';
+
+  @override
+  String get sendMessageTypesSearch => 'Поиск по номеру или названию';
+
+  @override
+  String get tooltipSendMessageTypes =>
+      'Выберите типы сообщений AIS, которые принимает это назначение. По умолчанию — все типы.';
+
+  @override
+  String get sendMessageTypesAll => 'Все типы';
+
+  @override
+  String get sendMessageTypesHint =>
+      'Оставьте «Все типы», чтобы пересылать все сообщения, или выберите типы AIS, которые может получать это назначение.';
+
+  @override
+  String sendTypesFiltered(Object count) {
+    return 'Типы сообщений: $count';
+  }
+
+  @override
   String get onboardingWorkflowTitle => 'KikAis за три шага';
 
   @override

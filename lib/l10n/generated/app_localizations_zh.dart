@@ -105,6 +105,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendFormat => '发送格式';
 
   @override
+  String get sendMessageTypes => '消息类型';
+
+  @override
+  String get sendMessageTypesSearch => '按编号或名称搜索';
+
+  @override
+  String get tooltipSendMessageTypes => '选择该目标接收的 AIS 消息类型。默认接收所有类型。';
+
+  @override
+  String get sendMessageTypesAll => '所有类型';
+
+  @override
+  String get sendMessageTypesHint => '保持选择“所有类型”以转发所有消息，或选择该目标可接收的 AIS 类型。';
+
+  @override
+  String sendTypesFiltered(Object count) {
+    return '消息类型：$count';
+  }
+
+  @override
   String get onboardingWorkflowTitle => 'KikAis 三步上手';
 
   @override
