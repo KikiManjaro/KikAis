@@ -35,6 +35,7 @@ This architecture keeps data handling performant while maintaining a responsive,
 ### 📡 Reception
 - Built-in and user-defined **network feeds**, plus **file feeds** that replay a saved NMEA log as a live stream
 - **RTL-SDR** dongle reception (V3, V4 / V4L RTL-SDR Blog and generic RTL2832U clones): powered by [AIS-catcher](https://github.com/jvde-github/AIS-catcher) — plug in a dongle, add an RTL-SDR source and receive live AIS on both VHF channels
+- Built-in **Kystverket Norwegian feeds**: the coastal stream (Kystverket) and the **NorSat satellite downlink**; hover a feed name to see its description
 - Live **log console** with per-frame copy, save-to-file and clear
 - **Checksum validation** toggle with a live dropped-sentence counter
 - Per-feed **status dots** (grey / red / orange / green) with message counts
@@ -42,6 +43,7 @@ This architecture keeps data handling performant while maintaining a responsive,
 ### 🚀 Forwarding
 - Send the aggregated AIS stream to **multiple destinations** simultaneously
 - **UDP Server / UDP Client / TCP Client / TCP Server** transports
+- Per-destination **AIS message type filter** (all types by default, or a chosen subset)
 - Each destination is independently enabled and edited while the forwarder is stopped
 
 ### 🗺️ Map
@@ -170,6 +172,7 @@ During a crash/performance investigation (Flutter 3.41 → 3.44.9), the followin
 
 #### Done
 - **Guided onboarding tour** (24 steps): app intro, every tab, the reception workflow, the real add-source / map-filters / destination dialogs (opened and closed without applying), a fake cursor that shows the click, and a confetti finale with a replay button in the title bar.
+- **Norwegian satellite feed (NorSat)** built-in source on port 5632, and a per-destination **AIS message type filter** (multi-fragment messages are filtered consistently).
 - **Conformant NMEA encoding** (validated against pyais + libais): long messages are fragmented to stay under the 82-character limit, variable-length types are no longer padded with zeros, and the type 23 / 14 / 26 field layouts are fixed. Type 26 decoding now uses the sentence fill bits.
 - **Real UDP listening target**: `udpServer` binds its port and serves every peer that sends it a datagram; the UI labels now say who listens ("UDP · listen (server)" vs "UDP · send (client)").
 - **Checksum tool**: no longer crashes on free text, accepts `$` sentences, and only rewrites the line being fixed.
@@ -181,7 +184,6 @@ During a crash/performance investigation (Flutter 3.41 → 3.44.9), the followin
 - Add colors to log (to visually split provider, nmea 4.0 tags, sentance, payload etc)
 
 #### Backlog
-- CI is red: `flutter analyze` treats the ~720 lint infos as fatal (`prefer_single_quotes`, `prefer_relative_imports`, …). Decide between `dart fix --apply` and relaxing those rules.
 - Reception log is never trimmed: restore the documented 2000-entry cap and bound the pending flush queue.
 - Session archive writes one file per AIS frame (open/write/close, up to 300/s): buffer or batch it.
 - `AppSettings.save()` rewrites ~20 keys on feed toggles and on the stats decode switch: use the granular savers.
@@ -189,7 +191,7 @@ During a crash/performance investigation (Flutter 3.41 → 3.44.9), the followin
 - `AppSettings.load()` is unguarded: a corrupted preferences JSON prevents the app from starting.
 - `ForwarderService` has no `dispose()` and the RTL-SDR isolate has no kill fallback: both can outlive their page.
 - Logs processing for NMEA sentences and connection state are in the same pipeline causing some issues between them since there is only one processor — this should be reworked
-- Add the ability to filter what is forwarded (by message type, geographic zone, vessel, etc.)
+- Extend forwarded-stream filtering beyond message type (geographic zone, vessel, etc.)
 - Improve compatibility with other platforms (macOS, iOS and Android)
 - Make verification for memory leaks and performances
 - Continuous replay validation of real AIS recordings (extend `tool/ais_replay.dart`) as a regression harness

@@ -1,0 +1,183 @@
+# Changelog
+
+All notable changes to KikAis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Norwegian Satellite Feed (NorSat) built-in source on `153.44.253.27:5632`, with the coastal feed renamed to Norwegian Coastal Feed (Kystverket) and documented as unreachable upstream since 9 September 2026
+- Per-destination AIS message type filter (`allowedTypes` on `TargetConfig`), configurable through a searchable picker in the destination dialog (select-all tri-state, per-type documentation tooltips) and persisted with the destination
+- Hover tooltips on built-in feed labels explaining feed behaviour
+- `CONTRIBUTING.md`, `SECURITY.md` and this `CHANGELOG.md`
+
+### Changed
+- CI now checks `dart format --set-exit-if-changed` and runs `flutter analyze --fatal-infos --fatal-warnings`
+- Upgraded GitHub Actions: `actions/checkout` v7, `actions/upload-artifact` v7, `actions/download-artifact` v8, `gitleaks/gitleaks-action` v3, `softprops/action-gh-release` v3
+- Upgraded `archive` from 3.6 to 4.7
+- Replaced the default Flutter template description in `pubspec.yaml`
+
+### Fixed
+- AIS-catcher zip extraction now sanitizes archive paths to prevent path traversal, and is covered by tests
+- Message type filtering handles NMEA 4.0 tag blocks, payloads containing commas and multi-fragment messages
+- Destination editor dialog no longer disposes its text controllers during the closing animation
+
+## [2.7.5] - 2026-12-09
+
+### Fixed
+- The Send destination page stays usable after deleting a destination
+
+## [2.7.4] - 2026-12-02
+
+### Changed
+- Cleared the analyzer infos so `flutter analyze` is green again
+- Pinned Flutter 3.41.9 in the CI and release workflows
+- Documented the onboarding review requirement for every visible change
+
+### Fixed
+- RTL-SDR hardware feeds no longer restart when the window regains focus
+
+## [2.7.3] - 2026-11-16
+
+### Added
+- Guided onboarding tour (24 steps) with real dialogs, a fake cursor and a confetti finale, replayable from the title bar
+
+### Changed
+- Refreshed the README roadmap and backlog
+
+## [2.7.2] - 2026-11-13
+
+### Changed
+- New destinations now default to the sending role instead of listening
+
+## [2.7.1] - 2026-11-13
+
+### Added
+- Encoder conformance audit tool
+
+### Changed
+- Conformant NMEA encoders: long messages are fragmented under the 82-character limit, variable-length types are not zero-padded, and type 23/14/26 layouts are fixed (type 26 decoding uses sentence fill bits)
+- Real UDP listening target that serves every peer sending it a datagram, with clearer role-based labels
+- Localized forwarding role and checksum state labels
+- Dependabot, issue templates and stricter lints
+
+### Fixed
+- Checksum tool keeps every line and no longer crashes on free text
+- Forwarding pipeline hardened for high throughput (bounded target queues, coalesced feed status updates)
+
+## [2.7.0] - 2026-08-29
+
+### Added
+- Project standards, roadmap and verification tooling (`AGENTS.md`, `ROADMAP.md`, `scripts/check.ps1`)
+
+### Changed
+- Performance: hardened high-throughput pipeline and session logs
+
+### Fixed
+- Sleep/wake resilience and diagnostic instrumentation
+- Fluidity fixes and diagnostic instrumentation
+
+## [2.6.4] - 2026-08-26
+
+### Changed
+- Documentation updates
+
+## [2.6.3] - 2026-08-25
+
+### Added
+- Channel occupancy tracking and visualization in Stats page
+
+## [2.6.2] - 2026-08-17
+
+### Added
+- RTL-SDR improvements: null-safe UDP socket receive on stop
+- RTL-SDR: replaced custom DSP with AIS-catcher external process
+- Landing page with i18n showcase (10 languages)
+
+### Fixed
+- Removed broken GitHub Sponsors link from README
+- Corrected release link
+
+## [2.6.1] - 2026-08-17
+
+### Fixed
+- Patch release for 2.6.0 follow-up fixes
+
+## [2.6.0] - 2026-08-17
+
+### Added
+- RTL-SDR Blog V4 driver support
+
+## [2.5.0] - 2026-08-17
+
+### Added
+- RTL-SDR AIS reception improvements
+
+## [2.4.0] - 2026-08-16
+
+### Added
+- In-app RTL-SDR AIS reception, map clear button, tooltips and documentation
+
+## [2.3.0] - 2026-08-15
+
+### Added
+- Tools hub with full ASM catalog (148 DAC/FID messages) and editor ASM field editing
+
+## [2.2.0] - 2026-08-13
+
+### Added
+- Internationalization in 10 languages (en, fr, es, de, pt, it, nl, zh, ja, ru) and manual update check
+
+### Changed
+- NMEA 4.0 tag block support and documentation tab
+
+## [2.1.1] - 2026-08-11
+
+### Fixed
+- Simulation improvements
+
+## [2.1.0] - 2026-08-11
+
+### Added
+- Simulation fleet generation improvements
+
+## [2.0.1] - 2026-08-07
+
+### Fixed
+- Build script fixes for portable executable workflow
+
+## [2.0.0] - 2026-08-07
+
+### Added
+- Initial stable release: AIS NMEA 0183 forwarding and visualization hub
+- Flutter desktop app (Windows/Linux) with 8-tab interface
+- NMEA decoding via dedicated isolate, world map with clustering/trails/vectors
+- Network/file/serial feed support, UDP/TCP forwarding
+- 27 AIS message types, NMEA tools, simulation engine
+- Gitleaks secrets scan in CI
+
+## [1.2.x] - 2025-08 — 2025-09
+
+### Added
+- Early releases (v1.0.0 – v1.2.1): initial development iterations
+
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.7.5...HEAD
+[2.7.5]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.5
+[2.7.4]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.4
+[2.7.3]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.3
+[2.7.2]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.2
+[2.7.1]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.1
+[2.7.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.7.0
+[2.6.4]: https://github.com/KikiManjaro/KikAis/releases/tag/2.6.4
+[2.6.3]: https://github.com/KikiManjaro/KikAis/releases/tag/2.6.3
+[2.6.2]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.6.2
+[2.6.1]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.6.1
+[2.6.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.6.0
+[2.5.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.5.0
+[2.4.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.4.0
+[2.3.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.3.0
+[2.2.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.2.0
+[2.1.1]: https://github.com/KikiManjaro/KikAis/releases/tag/2.1.1
+[2.1.0]: https://github.com/KikiManjaro/KikAis/releases/tag/2.1.0
+[2.0.1]: https://github.com/KikiManjaro/KikAis/releases/tag/2.0.1
+[2.0.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.0.0
+[1.2.x]: https://github.com/KikiManjaro/KikAis/releases
