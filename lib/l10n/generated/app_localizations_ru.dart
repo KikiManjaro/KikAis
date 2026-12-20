@@ -3589,6 +3589,119 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get mapBoatListTitle => 'Суда';
+
+  @override
+  String get tooltipMapBoatList => 'Показать или скрыть список судов';
+
+  @override
+  String get mapBoatSearchHint => 'Поиск по имени, MMSI или IMO';
+
+  @override
+  String get mapBoatSort => 'Сортировка';
+
+  @override
+  String get mapBoatSortName => 'Название';
+
+  @override
+  String get mapBoatSortDistance => 'Расстояние';
+
+  @override
+  String get mapBoatSortSpeed => 'Скорость';
+
+  @override
+  String get mapBoatSortType => 'Тип';
+
+  @override
+  String get mapBoatListEmpty => 'Нет судов';
+
+  @override
+  String get mapBoatExportCsv => 'CSV';
+
+  @override
+  String get mapBoatExportJson => 'JSON';
+
+  @override
+  String get tooltipMapExportCsv => 'Экспортировать показанные суда в CSV';
+
+  @override
+  String get tooltipMapExportJson => 'Экспортировать показанные суда в JSON';
+
+  @override
+  String mapExportSuccess(Object count) {
+    return 'Экспортировано судов: $count';
+  }
+
+  @override
+  String get mapExportFailed => 'Ошибка экспорта';
+
+  @override
+  String get settingsBackupTitle => 'Резервная копия настроек';
+
+  @override
+  String get tooltipSettingsBackup => 'Сохранить или восстановить настройки';
+
+  @override
+  String get settingsBackupExport => 'Сохранить настройки';
+
+  @override
+  String get settingsBackupExportSubtitle => 'Сохранить настройки в файл JSON';
+
+  @override
+  String get settingsBackupRestore => 'Восстановить настройки';
+
+  @override
+  String get settingsBackupRestoreSubtitle =>
+      'Загрузить настройки из резервной копии JSON';
+
+  @override
+  String get settingsBackupRestoreConfirmTitle => 'Восстановить настройки?';
+
+  @override
+  String get settingsBackupRestoreConfirmBody =>
+      'Текущие настройки будут заменены данными из резервной копии.';
+
+  @override
+  String get settingsBackupRestoreConfirmAction => 'Восстановить';
+
+  @override
+  String get settingsBackupExportSuccess => 'Настройки сохранены';
+
+  @override
+  String get settingsBackupRestoreSuccess => 'Настройки восстановлены';
+
+  @override
+  String get settingsBackupRestoreFailed => 'Недопустимый файл настроек';
+
+  @override
+  String get settingsBackupExportFailed => 'Не удалось сохранить настройки';
+
+  @override
+  String get aboutTitle => 'О KikAis';
+
+  @override
+  String get tooltipAbout => 'О KikAis';
+
+  @override
+  String get aboutVersion => 'Версия';
+
+  @override
+  String get aboutLicenses => 'Лицензии';
+
+  @override
+  String get aboutThirdPartyNotices => 'Уведомления третьих сторон';
+
+  @override
+  String get aboutCredits => 'Благодарности';
+
+  @override
+  String get aboutCreditsBody =>
+      'KikAis от KikiManjaro\nКартографические данные: Natural Earth (суша 1:50m)\nПриём RTL-SDR: AIS-catcher от jvde-github\nДрайверы RTL-SDR: RTL-SDR Blog\nБазовые карты: участники OpenStreetMap, CARTO, Esri, OpenTopoMap';
+
+  @override
+  String get aboutDocumentError => 'Не удалось загрузить документ.';
+
+  @override
   String get changelogEmpty => 'Для этой версии изменения не записаны.';
 
   @override

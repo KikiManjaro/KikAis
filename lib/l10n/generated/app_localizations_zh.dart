@@ -3472,6 +3472,117 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get mapBoatListTitle => '船舶';
+
+  @override
+  String get tooltipMapBoatList => '显示或隐藏船舶列表';
+
+  @override
+  String get mapBoatSearchHint => '搜索名称、MMSI 或 IMO';
+
+  @override
+  String get mapBoatSort => '排序';
+
+  @override
+  String get mapBoatSortName => '名称';
+
+  @override
+  String get mapBoatSortDistance => '距离';
+
+  @override
+  String get mapBoatSortSpeed => '速度';
+
+  @override
+  String get mapBoatSortType => '类型';
+
+  @override
+  String get mapBoatListEmpty => '没有船舶';
+
+  @override
+  String get mapBoatExportCsv => 'CSV';
+
+  @override
+  String get mapBoatExportJson => 'JSON';
+
+  @override
+  String get tooltipMapExportCsv => '将显示的船舶导出为 CSV';
+
+  @override
+  String get tooltipMapExportJson => '将显示的船舶导出为 JSON';
+
+  @override
+  String mapExportSuccess(Object count) {
+    return '已导出 $count 艘船';
+  }
+
+  @override
+  String get mapExportFailed => '导出失败';
+
+  @override
+  String get settingsBackupTitle => '设置备份';
+
+  @override
+  String get tooltipSettingsBackup => '备份或恢复设置';
+
+  @override
+  String get settingsBackupExport => '备份设置';
+
+  @override
+  String get settingsBackupExportSubtitle => '将设置保存到 JSON 文件';
+
+  @override
+  String get settingsBackupRestore => '恢复设置';
+
+  @override
+  String get settingsBackupRestoreSubtitle => '从 JSON 备份加载设置';
+
+  @override
+  String get settingsBackupRestoreConfirmTitle => '恢复设置？';
+
+  @override
+  String get settingsBackupRestoreConfirmBody => '当前设置将被备份替换。';
+
+  @override
+  String get settingsBackupRestoreConfirmAction => '恢复';
+
+  @override
+  String get settingsBackupExportSuccess => '设置已保存';
+
+  @override
+  String get settingsBackupRestoreSuccess => '设置已恢复';
+
+  @override
+  String get settingsBackupRestoreFailed => '无效的设置文件';
+
+  @override
+  String get settingsBackupExportFailed => '无法保存设置';
+
+  @override
+  String get aboutTitle => '关于 KikAis';
+
+  @override
+  String get tooltipAbout => '关于 KikAis';
+
+  @override
+  String get aboutVersion => '版本';
+
+  @override
+  String get aboutLicenses => '许可证';
+
+  @override
+  String get aboutThirdPartyNotices => '第三方声明';
+
+  @override
+  String get aboutCredits => '鸣谢';
+
+  @override
+  String get aboutCreditsBody =>
+      'KikAis 由 KikiManjaro 开发\n地图数据：Natural Earth（1:50m 陆地）\nRTL-SDR 接收：jvde-github 的 AIS-catcher\nRTL-SDR 驱动：RTL-SDR Blog\n底图：OpenStreetMap 贡献者、CARTO、Esri、OpenTopoMap';
+
+  @override
+  String get aboutDocumentError => '无法加载文档。';
+
+  @override
   String get changelogEmpty => '此版本没有记录的更改。';
 
   @override

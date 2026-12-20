@@ -118,6 +118,51 @@ void main() {
     stats.dispose();
   });
 
+  testWidgets('map restores the saved camera and toggles the boat list', (
+    tester,
+  ) async {
+    final stats = MessageStats();
+    final boatManager = BoatManager(stats: stats);
+    boatManager.setSendToMap(true);
+    boatManager.updateFromMessage(_boat('226545000', 48.85, 1.05, 45));
+    final settings = AppSettings()
+      ..basemapId = 'offline-lowres'
+      ..sendToMap = true
+      ..mapLat = 40.0
+      ..mapLon = -74.0
+      ..mapZoom = 7.0;
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: boatManager),
+          ChangeNotifierProvider.value(value: settings),
+          ChangeNotifierProvider.value(value: stats),
+        ],
+        child: withLocalizations(
+          WorldMapPage(tileProvider: _FakeTileProvider()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+    expect(map.options.initialCenter.latitude, 40.0);
+    expect(map.options.initialCenter.longitude, -74.0);
+    expect(map.options.initialZoom, 7.0);
+
+    await tester.tap(find.byIcon(Icons.view_list_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Vessels'), findsOneWidget);
+    expect(find.text('226545000'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    boatManager.dispose();
+    stats.dispose();
+  });
+
   testWidgets('clear button removes all vessels from the map', (tester) async {
     final stats = MessageStats();
     final boatManager = BoatManager(stats: stats);

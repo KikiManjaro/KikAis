@@ -3520,6 +3520,117 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get mapBoatListTitle => '船舶';
+
+  @override
+  String get tooltipMapBoatList => '船舶リストを表示または非表示';
+
+  @override
+  String get mapBoatSearchHint => '名前、MMSI、IMO で検索';
+
+  @override
+  String get mapBoatSort => '並べ替え';
+
+  @override
+  String get mapBoatSortName => '名前';
+
+  @override
+  String get mapBoatSortDistance => '距離';
+
+  @override
+  String get mapBoatSortSpeed => '速度';
+
+  @override
+  String get mapBoatSortType => '種類';
+
+  @override
+  String get mapBoatListEmpty => '船舶はありません';
+
+  @override
+  String get mapBoatExportCsv => 'CSV';
+
+  @override
+  String get mapBoatExportJson => 'JSON';
+
+  @override
+  String get tooltipMapExportCsv => '表示中の船舶を CSV でエクスポート';
+
+  @override
+  String get tooltipMapExportJson => '表示中の船舶を JSON でエクスポート';
+
+  @override
+  String mapExportSuccess(Object count) {
+    return '$count 隻の船舶をエクスポートしました';
+  }
+
+  @override
+  String get mapExportFailed => 'エクスポートに失敗しました';
+
+  @override
+  String get settingsBackupTitle => '設定のバックアップ';
+
+  @override
+  String get tooltipSettingsBackup => '設定をバックアップまたは復元';
+
+  @override
+  String get settingsBackupExport => '設定をバックアップ';
+
+  @override
+  String get settingsBackupExportSubtitle => '設定を JSON ファイルに保存';
+
+  @override
+  String get settingsBackupRestore => '設定を復元';
+
+  @override
+  String get settingsBackupRestoreSubtitle => 'JSON バックアップから設定を読み込む';
+
+  @override
+  String get settingsBackupRestoreConfirmTitle => '設定を復元しますか？';
+
+  @override
+  String get settingsBackupRestoreConfirmBody => '現在の設定はバックアップに置き換えられます。';
+
+  @override
+  String get settingsBackupRestoreConfirmAction => '復元';
+
+  @override
+  String get settingsBackupExportSuccess => '設定を保存しました';
+
+  @override
+  String get settingsBackupRestoreSuccess => '設定を復元しました';
+
+  @override
+  String get settingsBackupRestoreFailed => '無効な設定ファイルです';
+
+  @override
+  String get settingsBackupExportFailed => '設定を保存できませんでした';
+
+  @override
+  String get aboutTitle => 'KikAis について';
+
+  @override
+  String get tooltipAbout => 'KikAis について';
+
+  @override
+  String get aboutVersion => 'バージョン';
+
+  @override
+  String get aboutLicenses => 'ライセンス';
+
+  @override
+  String get aboutThirdPartyNotices => 'サードパーティ通知';
+
+  @override
+  String get aboutCredits => 'クレジット';
+
+  @override
+  String get aboutCreditsBody =>
+      'KikAis 開発：KikiManjaro\n地図データ：Natural Earth（1:50m 陸地）\nRTL-SDR 受信：jvde-github の AIS-catcher\nRTL-SDR ドライバー：RTL-SDR Blog\nベースマップ：OpenStreetMap 貢献者、CARTO、Esri、OpenTopoMap';
+
+  @override
+  String get aboutDocumentError => 'ドキュメントを読み込めません。';
+
+  @override
   String get changelogEmpty => 'このバージョンの変更は記録されていません。';
 
   @override

@@ -36,6 +36,9 @@ class AppSettings extends ChangeNotifier {
   static const _kOnboardingVersion = 'onboardingVersion';
   static const _kChangelogSeenVersion = 'changelogSeenVersion';
   static const _kAlwaysOnTop = 'alwaysOnTop';
+  static const _kMapLat = 'mapLat';
+  static const _kMapLon = 'mapLon';
+  static const _kMapZoom = 'mapZoom';
 
   bool mapClusterEnabled = true;
   bool sendToMap = false;
@@ -78,6 +81,11 @@ class AppSettings extends ChangeNotifier {
 
   /// Last app version whose changelog has been shown or silently recorded.
   String? changelogSeenVersion;
+
+  /// Last map camera position/zoom, restored on the next launch.
+  double? mapLat;
+  double? mapLon;
+  double? mapZoom;
 
   void setImportFormat(NmeaFormat format, String tagSource) {
     if (nmeaImportFormat == format && nmeaImportTagSource == tagSource) {
@@ -138,6 +146,10 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     saveTargets(value);
   }
+
+  /// Lets external helpers (settings backup restore) refresh UI listeners
+  /// after mutating the settings fields.
+  void notifySettingsChanged() => notifyListeners();
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -221,6 +233,9 @@ class AppSettings extends ChangeNotifier {
     onboardingVersion = prefs.getInt(_kOnboardingVersion) ?? 0;
     changelogSeenVersion = prefs.getString(_kChangelogSeenVersion);
     alwaysOnTop = prefs.getBool(_kAlwaysOnTop) ?? false;
+    mapLat = prefs.getDouble(_kMapLat);
+    mapLon = prefs.getDouble(_kMapLon);
+    mapZoom = prefs.getDouble(_kMapZoom);
 
     notifyListeners();
   }
@@ -285,6 +300,21 @@ class AppSettings extends ChangeNotifier {
   Future<void> saveAlwaysOnTop(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kAlwaysOnTop, value);
+  }
+
+  /// Persists the map camera so it can be restored on the next launch.
+  Future<void> saveMapCamera(
+    double latitude,
+    double longitude,
+    double zoom,
+  ) async {
+    mapLat = latitude;
+    mapLon = longitude;
+    mapZoom = zoom;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_kMapLat, latitude);
+    await prefs.setDouble(_kMapLon, longitude);
+    await prefs.setDouble(_kMapZoom, zoom);
   }
 
   /// Records the app version whose changelog has been seen. Granular so a
@@ -368,6 +398,17 @@ class AppSettings extends ChangeNotifier {
       _kTargets,
       jsonEncode(targets.map((t) => t.toJson()).toList()),
     );
+    final staleFeedKeys = prefs
+        .getKeys()
+        .where(
+          (k) =>
+              k.startsWith(_kFeedPrefix) &&
+              !feedEnabled.containsKey(k.substring(_kFeedPrefix.length)),
+        )
+        .toList();
+    for (final key in staleFeedKeys) {
+      await prefs.remove(key);
+    }
     for (final e in feedEnabled.entries) {
       await prefs.setBool(_kFeedPrefix + e.key, e.value);
     }
@@ -383,6 +424,15 @@ class AppSettings extends ChangeNotifier {
     await prefs.setBool(_kLogShowTimestamp, logShowTimestamp);
     await prefs.setBool(_kLogShowIcons, logShowIcons);
     await prefs.setBool(_kAlwaysOnTop, alwaysOnTop);
+    if (mapLat != null && mapLon != null && mapZoom != null) {
+      await prefs.setDouble(_kMapLat, mapLat!);
+      await prefs.setDouble(_kMapLon, mapLon!);
+      await prefs.setDouble(_kMapZoom, mapZoom!);
+    } else {
+      await prefs.remove(_kMapLat);
+      await prefs.remove(_kMapLon);
+      await prefs.remove(_kMapZoom);
+    }
     if (localeCode == null) {
       await prefs.remove(_kLocale);
     } else {

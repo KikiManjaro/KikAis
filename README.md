@@ -87,6 +87,10 @@ This architecture keeps data handling performant while maintaining a responsive,
 - **Always-on-top pin** in the title bar (Windows, Linux/X11, macOS), persisted across restarts
 - **Offline low-res basemap**: embedded Natural Earth 1:50m world land polygons (coastlines and islands), selectable in the map layers menu, works without network
 - **What's new**: before updating, clicking the green update badge previews the release notes since the installed version; after an update, a dialog lists the changes since the previously seen version; click the version number in the title bar to reopen the full changelog
+- **Map memory**: the map restores its last position and zoom on the next launch
+- **Vessel list & export**: searchable, sortable vessel panel on the map with CSV/JSON export of the displayed vessels
+- **Settings backup**: export and restore every user setting from/to a JSON file via the title bar
+- **About dialog**: version, full changelog, licenses, third-party notices and credits
 - Portable executable, installer and zip distributions
 
 ## 📸 Screenshots

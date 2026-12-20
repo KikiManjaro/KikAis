@@ -4,6 +4,12 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- The map remembers its last position and zoom across restarts
+- Vessel list panel on the map with search, sorting (name, distance, speed, type), map centering on selection and CSV/JSON export
+- Settings backup and restore from/to a JSON file, accessible from the title bar
+- About dialog showing the app version, full changelog, KikAis and third-party licenses, third-party notices and credits
+
 ## [2.9.3] - 2026-12-20
 
 ### Added

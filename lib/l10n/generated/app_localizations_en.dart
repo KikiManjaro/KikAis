@@ -3574,6 +3574,120 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get mapBoatListTitle => 'Vessels';
+
+  @override
+  String get tooltipMapBoatList => 'Show or hide the vessel list';
+
+  @override
+  String get mapBoatSearchHint => 'Search name, MMSI or IMO';
+
+  @override
+  String get mapBoatSort => 'Sort';
+
+  @override
+  String get mapBoatSortName => 'Name';
+
+  @override
+  String get mapBoatSortDistance => 'Distance';
+
+  @override
+  String get mapBoatSortSpeed => 'Speed';
+
+  @override
+  String get mapBoatSortType => 'Type';
+
+  @override
+  String get mapBoatListEmpty => 'No vessels';
+
+  @override
+  String get mapBoatExportCsv => 'CSV';
+
+  @override
+  String get mapBoatExportJson => 'JSON';
+
+  @override
+  String get tooltipMapExportCsv => 'Export the displayed vessels as CSV';
+
+  @override
+  String get tooltipMapExportJson => 'Export the displayed vessels as JSON';
+
+  @override
+  String mapExportSuccess(Object count) {
+    return '$count vessels exported';
+  }
+
+  @override
+  String get mapExportFailed => 'Export failed';
+
+  @override
+  String get settingsBackupTitle => 'Settings backup';
+
+  @override
+  String get tooltipSettingsBackup => 'Back up or restore settings';
+
+  @override
+  String get settingsBackupExport => 'Back up settings';
+
+  @override
+  String get settingsBackupExportSubtitle =>
+      'Save your settings to a JSON file';
+
+  @override
+  String get settingsBackupRestore => 'Restore settings';
+
+  @override
+  String get settingsBackupRestoreSubtitle =>
+      'Load settings from a JSON backup';
+
+  @override
+  String get settingsBackupRestoreConfirmTitle => 'Restore settings?';
+
+  @override
+  String get settingsBackupRestoreConfirmBody =>
+      'Current settings will be replaced by the backup.';
+
+  @override
+  String get settingsBackupRestoreConfirmAction => 'Restore';
+
+  @override
+  String get settingsBackupExportSuccess => 'Settings saved';
+
+  @override
+  String get settingsBackupRestoreSuccess => 'Settings restored';
+
+  @override
+  String get settingsBackupRestoreFailed => 'Invalid settings file';
+
+  @override
+  String get settingsBackupExportFailed => 'Could not save settings';
+
+  @override
+  String get aboutTitle => 'About KikAis';
+
+  @override
+  String get tooltipAbout => 'About KikAis';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutLicenses => 'Licenses';
+
+  @override
+  String get aboutThirdPartyNotices => 'Third-party notices';
+
+  @override
+  String get aboutCredits => 'Credits';
+
+  @override
+  String get aboutCreditsBody =>
+      'KikAis by KikiManjaro\nMap data: Natural Earth (1:50m land)\nRTL-SDR reception: AIS-catcher by jvde-github\nRTL-SDR drivers: RTL-SDR Blog\nBasemaps: OpenStreetMap contributors, CARTO, Esri, OpenTopoMap';
+
+  @override
+  String get aboutDocumentError => 'Unable to load the document.';
+
+  @override
   String get changelogEmpty => 'No changes recorded for this version.';
 
   @override

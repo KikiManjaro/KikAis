@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_tile_provider.dart';
@@ -7,6 +11,8 @@ import 'package:provider/provider.dart';
 import 'app_settings.dart';
 import 'basemaps.dart';
 import 'boat.dart';
+import 'boat_export.dart';
+import 'boat_list_panel.dart';
 import 'boat_map_layer.dart';
 import 'boatmanager.dart';
 import 'bubble_boat.dart';
@@ -46,15 +52,23 @@ class WorldMapPage extends StatefulWidget {
 }
 
 class WorldMapPageState extends State<WorldMapPage> {
+  static const LatLng _defaultCenter = LatLng(48.8566, 2.3522);
+  static const double _defaultZoom = 5.0;
+
   final MapController _mapController = MapController();
-  double _zoom = 5.0;
+  double _zoom = _defaultZoom;
   bool clusterEnabled = true;
+  bool _showBoatList = false;
   String? _followingMmsi;
   MapFilters _filters = MapFilters();
   Boat? _selected;
   String? _hoverName;
   late BoatManager _boatManager;
   late AppSettings _settings;
+  late LatLng _initialCenter;
+  late double _initialZoom;
+  late LatLng _cameraCenter;
+  Timer? _cameraSaveTimer;
 
   /// Memoized result of [_visibleBoats], keyed by [BoatManager.boatsVersion]
   /// and the current filters so unrelated rebuilds reuse the same list instance
@@ -68,6 +82,25 @@ class WorldMapPageState extends State<WorldMapPage> {
     _boatManager = context.read<BoatManager>();
     _settings = context.read<AppSettings>();
     clusterEnabled = _settings.mapClusterEnabled;
+    final savedLat = _settings.mapLat;
+    final savedLon = _settings.mapLon;
+    final savedZoom = _settings.mapZoom;
+    final hasValidCamera =
+        savedLat != null &&
+        savedLon != null &&
+        savedZoom != null &&
+        savedLat >= -85 &&
+        savedLat <= 85 &&
+        savedLon >= -180 &&
+        savedLon <= 180 &&
+        savedZoom >= 2 &&
+        savedZoom <= 18;
+    _initialCenter = hasValidCamera
+        ? LatLng(savedLat, savedLon)
+        : _defaultCenter;
+    _initialZoom = hasValidCamera ? savedZoom : _defaultZoom;
+    _zoom = _initialZoom;
+    _cameraCenter = _initialCenter;
     // Defer the BoatManager sync to the first post-frame so setSendToMap's
     // notifyListeners() doesn't fire while the tree is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -81,8 +114,31 @@ class WorldMapPageState extends State<WorldMapPage> {
   @override
   void dispose() {
     _boatManager.removeListener(_onBoatsChanged);
+    if (_cameraSaveTimer?.isActive ?? false) {
+      _cameraSaveTimer!.cancel();
+      unawaited(
+        _settings.saveMapCamera(
+          _cameraCenter.latitude,
+          _cameraCenter.longitude,
+          _zoom,
+        ),
+      );
+    }
+    _cameraSaveTimer = null;
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _scheduleCameraSave() {
+    _cameraSaveTimer?.cancel();
+    _cameraSaveTimer = Timer(const Duration(milliseconds: 500), () {
+      _cameraSaveTimer = null;
+      _settings.saveMapCamera(
+        _cameraCenter.latitude,
+        _cameraCenter.longitude,
+        _zoom,
+      );
+    });
   }
 
   void _onBoatsChanged() {
@@ -123,6 +179,64 @@ class WorldMapPageState extends State<WorldMapPage> {
       _followingMmsi = null;
       _selected = null;
     });
+  }
+
+  void _toggleBoatList() {
+    setState(() {
+      _showBoatList = !_showBoatList;
+      if (_showBoatList) _selected = null;
+    });
+  }
+
+  void _selectFromList(Boat boat) {
+    final lat = boat.lat;
+    final lon = boat.lon;
+    if (lat == null || lon == null) return;
+    try {
+      _mapController.move(LatLng(lat, lon), _zoom);
+    } catch (_) {
+      // Map not ready yet.
+    }
+    setState(() {
+      _selected = boat;
+      _showBoatList = false;
+    });
+  }
+
+  Future<void> _exportBoats(BoatExportFormat format, List<Boat> boats) async {
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final stamp =
+        '${now.year}${two(now.month)}${two(now.day)}-'
+        '${two(now.hour)}${two(now.minute)}${two(now.second)}';
+    final isCsv = format == BoatExportFormat.csv;
+    final ext = isCsv ? 'csv' : 'json';
+    try {
+      final location = await getSaveLocation(
+        suggestedName: 'kikais-vessels-$stamp.$ext',
+        acceptedTypeGroups: [
+          XTypeGroup(label: ext.toUpperCase(), extensions: [ext]),
+        ],
+      );
+      if (location == null) return;
+      final content = isCsv ? vesselsToCsv(boats) : vesselsToJson(boats);
+      await File(location.path).writeAsString(content, flush: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.mapExportSuccess(boats.length)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.mapExportFailed),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   bool _matchesFilters(Boat boat) {
@@ -454,6 +568,18 @@ class WorldMapPageState extends State<WorldMapPage> {
       appBar: AppBar(
         title: Text(context.l10n.tabMap),
         actions: [
+          HoverTooltip(
+            message: context.l10n.tooltipMapBoatList,
+            child: IconButton(
+              icon: Icon(
+                _showBoatList ? Icons.view_list : Icons.view_list_outlined,
+              ),
+              color: _showBoatList
+                  ? Theme.of(context).colorScheme.primary
+                  : null,
+              onPressed: _toggleBoatList,
+            ),
+          ),
           onboardingStep(
             context,
             OnboardingStep.mapSearch,
@@ -591,8 +717,8 @@ class WorldMapPageState extends State<WorldMapPage> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: const LatLng(48.8566, 2.3522),
-              initialZoom: 5.0,
+              initialCenter: _initialCenter,
+              initialZoom: _initialZoom,
               // Stop the map on pointer release instead of letting flutter_map's
               // fling inertia slide it away.
               interactionOptions: const InteractionOptions(
@@ -603,6 +729,8 @@ class WorldMapPageState extends State<WorldMapPage> {
                   : const Color(0xFFE0E0E0),
               onPositionChanged: (camera, hasGesture) {
                 _zoom = camera.zoom;
+                _cameraCenter = camera.center;
+                _scheduleCameraSave();
               },
             ),
             children: [
@@ -712,6 +840,26 @@ class WorldMapPageState extends State<WorldMapPage> {
                 ),
               ),
             ),
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            right: _showBoatList ? 0 : -360,
+            top: 0,
+            bottom: 0,
+            width: 340,
+            child: IgnorePointer(
+              ignoring: !_showBoatList,
+              child: _showBoatList
+                  ? BoatListPanel(
+                      boats: boats,
+                      mapCenter: _cameraCenter,
+                      onSelect: _selectFromList,
+                      onExport: _exportBoats,
+                      onClose: _toggleBoatList,
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
           AnimatedPositioned(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,

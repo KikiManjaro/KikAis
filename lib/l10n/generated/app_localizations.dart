@@ -6574,6 +6574,222 @@ abstract class AppLocalizations {
   /// **'Update available — you are running v{version}'**
   String changelogUpdateAvailable(Object version);
 
+  /// No description provided for @mapBoatListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vessels'**
+  String get mapBoatListTitle;
+
+  /// No description provided for @tooltipMapBoatList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the vessel list'**
+  String get tooltipMapBoatList;
+
+  /// No description provided for @mapBoatSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, MMSI or IMO'**
+  String get mapBoatSearchHint;
+
+  /// No description provided for @mapBoatSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get mapBoatSort;
+
+  /// No description provided for @mapBoatSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mapBoatSortName;
+
+  /// No description provided for @mapBoatSortDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get mapBoatSortDistance;
+
+  /// No description provided for @mapBoatSortSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get mapBoatSortSpeed;
+
+  /// No description provided for @mapBoatSortType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get mapBoatSortType;
+
+  /// No description provided for @mapBoatListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No vessels'**
+  String get mapBoatListEmpty;
+
+  /// No description provided for @mapBoatExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get mapBoatExportCsv;
+
+  /// No description provided for @mapBoatExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON'**
+  String get mapBoatExportJson;
+
+  /// No description provided for @tooltipMapExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the displayed vessels as CSV'**
+  String get tooltipMapExportCsv;
+
+  /// No description provided for @tooltipMapExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the displayed vessels as JSON'**
+  String get tooltipMapExportJson;
+
+  /// No description provided for @mapExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} vessels exported'**
+  String mapExportSuccess(Object count);
+
+  /// No description provided for @mapExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get mapExportFailed;
+
+  /// No description provided for @settingsBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings backup'**
+  String get settingsBackupTitle;
+
+  /// No description provided for @tooltipSettingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up or restore settings'**
+  String get tooltipSettingsBackup;
+
+  /// No description provided for @settingsBackupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up settings'**
+  String get settingsBackupExport;
+
+  /// No description provided for @settingsBackupExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your settings to a JSON file'**
+  String get settingsBackupExportSubtitle;
+
+  /// No description provided for @settingsBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore settings'**
+  String get settingsBackupRestore;
+
+  /// No description provided for @settingsBackupRestoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load settings from a JSON backup'**
+  String get settingsBackupRestoreSubtitle;
+
+  /// No description provided for @settingsBackupRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore settings?'**
+  String get settingsBackupRestoreConfirmTitle;
+
+  /// No description provided for @settingsBackupRestoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Current settings will be replaced by the backup.'**
+  String get settingsBackupRestoreConfirmBody;
+
+  /// No description provided for @settingsBackupRestoreConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get settingsBackupRestoreConfirmAction;
+
+  /// No description provided for @settingsBackupExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved'**
+  String get settingsBackupExportSuccess;
+
+  /// No description provided for @settingsBackupRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings restored'**
+  String get settingsBackupRestoreSuccess;
+
+  /// No description provided for @settingsBackupRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid settings file'**
+  String get settingsBackupRestoreFailed;
+
+  /// No description provided for @settingsBackupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings'**
+  String get settingsBackupExportFailed;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About KikAis'**
+  String get aboutTitle;
+
+  /// No description provided for @tooltipAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About KikAis'**
+  String get tooltipAbout;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutThirdPartyNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party notices'**
+  String get aboutThirdPartyNotices;
+
+  /// No description provided for @aboutCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutCreditsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'KikAis by KikiManjaro\nMap data: Natural Earth (1:50m land)\nRTL-SDR reception: AIS-catcher by jvde-github\nRTL-SDR drivers: RTL-SDR Blog\nBasemaps: OpenStreetMap contributors, CARTO, Esri, OpenTopoMap'**
+  String get aboutCreditsBody;
+
+  /// No description provided for @aboutDocumentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the document.'**
+  String get aboutDocumentError;
+
   /// No description provided for @changelogEmpty.
   ///
   /// In en, this message translates to:

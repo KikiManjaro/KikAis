@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
 
+import 'about_dialog.dart';
 import 'ais_editor_page.dart';
 import 'app_settings.dart';
 import 'boat_animation.dart';
+import 'boatmanager.dart';
 import 'changelog.dart';
 import 'changelog_dialog.dart';
 import 'decoder_page.dart';
@@ -19,6 +21,7 @@ import 'onboarding/onboarding_tour.dart';
 import 'onboarding/tour_cursor.dart';
 import 'reception_page.dart';
 import 'send_page.dart';
+import 'settings_backup_dialog.dart';
 import 'simulation_page.dart';
 import 'stats_page.dart';
 import 'themes.dart';
@@ -254,6 +257,31 @@ class _SwipperUiState extends State<SwipperUi> {
       await update.checkForUpdates();
     }
   }
+
+  Future<void> _openSettingsBackup() async {
+    final restored = await showSettingsBackupDialog(
+      context,
+      appVersion: baseVersion(widget.version),
+    );
+    if (restored != true || !mounted) return;
+    final settings = context.read<AppSettings>();
+    WindowAlwaysOnTop.setPinned(settings.alwaysOnTop);
+    final manager = context.read<BoatManager>();
+    manager.setDecodeEnabled(settings.decodeEnabled);
+    manager.setValidateChecksum(settings.validateChecksum);
+    manager.setSendToMap(settings.sendToMap);
+    await _receptionKey.currentState?.applyRestoredSettings();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.settingsBackupRestoreSuccess),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _openAbout() =>
+      showAboutKikAisDialog(context, version: widget.version);
 
   Future<void> _showFullChangelog() async {
     final List<ChangelogEntry> all;
@@ -538,6 +566,36 @@ class _SwipperUiState extends State<SwipperUi> {
                           ),
                           onPressed: () => _onboarding.start(),
                         ),
+                      ),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: HoverTooltip(
+                      message: context.l10n.tooltipSettingsBackup,
+                      child: IconButton(
+                        icon: const Icon(Icons.settings_outlined, size: 18),
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        onPressed: _openSettingsBackup,
+                      ),
+                    ),
+                  ),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: HoverTooltip(
+                      message: context.l10n.tooltipAbout,
+                      child: IconButton(
+                        icon: const Icon(Icons.info_outline, size: 18),
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        onPressed: _openAbout,
                       ),
                     ),
                   ),

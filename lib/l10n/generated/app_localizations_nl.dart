@@ -3580,6 +3580,120 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get mapBoatListTitle => 'Schepen';
+
+  @override
+  String get tooltipMapBoatList => 'Schepenlijst tonen of verbergen';
+
+  @override
+  String get mapBoatSearchHint => 'Zoek naam, MMSI of IMO';
+
+  @override
+  String get mapBoatSort => 'Sorteren';
+
+  @override
+  String get mapBoatSortName => 'Naam';
+
+  @override
+  String get mapBoatSortDistance => 'Afstand';
+
+  @override
+  String get mapBoatSortSpeed => 'Snelheid';
+
+  @override
+  String get mapBoatSortType => 'Type';
+
+  @override
+  String get mapBoatListEmpty => 'Geen schepen';
+
+  @override
+  String get mapBoatExportCsv => 'CSV';
+
+  @override
+  String get mapBoatExportJson => 'JSON';
+
+  @override
+  String get tooltipMapExportCsv => 'Getoonde schepen exporteren als CSV';
+
+  @override
+  String get tooltipMapExportJson => 'Getoonde schepen exporteren als JSON';
+
+  @override
+  String mapExportSuccess(Object count) {
+    return '$count schepen geëxporteerd';
+  }
+
+  @override
+  String get mapExportFailed => 'Exporteren mislukt';
+
+  @override
+  String get settingsBackupTitle => 'Back-up van instellingen';
+
+  @override
+  String get tooltipSettingsBackup => 'Instellingen back-uppen of herstellen';
+
+  @override
+  String get settingsBackupExport => 'Instellingen back-uppen';
+
+  @override
+  String get settingsBackupExportSubtitle =>
+      'Sla je instellingen op in een JSON-bestand';
+
+  @override
+  String get settingsBackupRestore => 'Instellingen herstellen';
+
+  @override
+  String get settingsBackupRestoreSubtitle =>
+      'Laad instellingen uit een JSON-back-up';
+
+  @override
+  String get settingsBackupRestoreConfirmTitle => 'Instellingen herstellen?';
+
+  @override
+  String get settingsBackupRestoreConfirmBody =>
+      'De huidige instellingen worden vervangen door de back-up.';
+
+  @override
+  String get settingsBackupRestoreConfirmAction => 'Herstellen';
+
+  @override
+  String get settingsBackupExportSuccess => 'Instellingen opgeslagen';
+
+  @override
+  String get settingsBackupRestoreSuccess => 'Instellingen hersteld';
+
+  @override
+  String get settingsBackupRestoreFailed => 'Ongeldig instellingenbestand';
+
+  @override
+  String get settingsBackupExportFailed => 'Kan instellingen niet opslaan';
+
+  @override
+  String get aboutTitle => 'Over KikAis';
+
+  @override
+  String get tooltipAbout => 'Over KikAis';
+
+  @override
+  String get aboutVersion => 'Versie';
+
+  @override
+  String get aboutLicenses => 'Licenties';
+
+  @override
+  String get aboutThirdPartyNotices => 'Kennisgevingen van derden';
+
+  @override
+  String get aboutCredits => 'Credits';
+
+  @override
+  String get aboutCreditsBody =>
+      'KikAis door KikiManjaro\nKaartgegevens: Natural Earth (land 1:50m)\nRTL-SDR-ontvangst: AIS-catcher door jvde-github\nRTL-SDR-stuurprogramma\'s: RTL-SDR Blog\nBasiskaarten: OpenStreetMap-bijdragers, CARTO, Esri, OpenTopoMap';
+
+  @override
+  String get aboutDocumentError => 'Kan het document niet laden.';
+
+  @override
   String get changelogEmpty => 'Geen wijzigingen vastgelegd voor deze versie.';
 
   @override

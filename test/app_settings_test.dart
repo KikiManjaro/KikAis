@@ -108,6 +108,20 @@ void main() {
     expect(loaded.changelogSeenVersion, '2.9.1');
   });
 
+  test('AppSettings persists the map camera', () async {
+    SharedPreferences.setMockInitialValues({});
+
+    final settings = AppSettings();
+    expect(settings.mapLat, isNull);
+    await settings.saveMapCamera(48.8566, 2.3522, 8.5);
+
+    final loaded = AppSettings();
+    await loaded.load();
+    expect(loaded.mapLat, 48.8566);
+    expect(loaded.mapLon, 2.3522);
+    expect(loaded.mapZoom, 8.5);
+  });
+
   test('AppSettings keeps defaults when nothing is stored', () async {
     SharedPreferences.setMockInitialValues({});
     final loaded = AppSettings();

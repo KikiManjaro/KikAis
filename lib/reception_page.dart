@@ -267,6 +267,35 @@ class ReceptionPageState extends State<ReceptionPage> {
     settings.save();
   }
 
+  /// Re-synchronizes reception state and running services after settings
+  /// were restored from a backup file.
+  Future<void> applyRestoredSettings() async {
+    final wasRunning = isRunning;
+    if (wasRunning) await stopForwarder();
+    await forwarderService.setTargets(settings.targets);
+    forwarderService.importFormat = settings.nmeaImportFormat;
+    forwarderService.importTagSourceId = settings.nmeaImportTagSource;
+    await sim.setConfig(settings.simConfig);
+    if (!mounted) return;
+    setState(() {
+      _customFeeds = List.of(settings.customFeeds);
+      feedEnabled
+        ..clear()
+        ..addAll({for (final f in kFeedDefs) f.key: false})
+        ..addAll({for (final f in _customFeeds) f.key: false})
+        ..addAll(settings.feedEnabled);
+      _validateChecksum = settings.validateChecksum;
+      _importFormat = settings.nmeaImportFormat;
+      _importTagSource = settings.nmeaImportTagSource;
+      _importTagSourceC.text = _importTagSource;
+      _tilesCache.clear();
+      _tilesEnabledCache.clear();
+    });
+    if (wasRunning && mounted) {
+      await startForwarder();
+    }
+  }
+
   /// Queues a structured status message for the next log flush (used by the
   /// forwarder and the RTL-SDR feed player).
   void _queueLog(LogMessage status) {
