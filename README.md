@@ -153,51 +153,32 @@ AIS messages arrive continuously and need rapid updates to both the UI logs and 
 
 ### Known bugs
 
-- The app will sometimes not boot on Linux (tested on Raspberry Pi); retrying to boot a few times solves the issue
-- The map page could be laggy when receiving too much data
-- **Windows: micro-freezes / stalls on clicks and tab switches** (Skia renderer). Skia compiles shaders at runtime on first use, which stalls the GPU on interactions (button presses, feed checkboxes, tab switches). Measured via the VM timeline: ~27-70 ms frames on clicks and ~1.3 s stalls when a page mounts; `SkSL::Compiler::convertProgram` / `driver_link_program` / `cache_miss` events fire on every interaction. **Impeller** (precompiled shaders) removes them completely, but in Flutter 3.44 Impeller is opt-in on Windows and cannot be baked into a release build (no engine-switch API in the runner; the `FLUTTER_ENGINE_SWITCHES` env vars are ignored by release builds). For development, run with `flutter run --enable-impeller` (the IntelliJ run configuration already includes it). Release builds keep a first-use stall until Impeller becomes the Windows default.
-- **Windows: stock `Tooltip` widgets avoided due to a Flutter engine crash.** `ListView` + `Tooltip` combinations desynchronize the Windows accessibility (`ui::AXTree`) bridge (flutter/flutter#182444), eventually crashing the process with an access violation in `flutter_windows.dll`. As a workaround the app uses its own `HoverTooltip` widget (`lib/widgets.dart`) — an `OverlayEntry` driven by a `MouseRegion` that never touches the broken engine code path — so hover tooltips work everywhere (including the "add source" popup). The upstream fix is tracked at flutter/flutter PR #190344.
-- **Windows: `auto_updater` logs a "non-platform thread" warning** (`dev.leanflutter.plugins/auto_updater_event`). A known limitation of the `auto_updater` plugin (1.0.0, leanflutter/auto_updater#68): WinSparkle callbacks fire on a background thread. Confirmed by A/B testing that this is **not** the cause of the previous self-close crashes; it is a benign log warning for now.
+- **Linux boot**: the app can occasionally fail to start (seen on Raspberry Pi); relaunching a few times works around it.
+- **Map lag**: the map can become laggy under very high vessel counts or message rates.
+- **Windows micro-freezes**: Skia compiles shaders at runtime, causing brief stalls on clicks and tab switches. Development builds can use Impeller (`flutter run --enable-impeller`), which removes them; release builds keep the first-use stall until Impeller becomes the Windows default.
+- **Windows `Tooltip` crash workaround**: stock `Tooltip` with `ListView` can desynchronize the Windows accessibility bridge and crash the process (flutter/flutter#182444, fix tracked in flutter/flutter#190344). KikAis uses its own `HoverTooltip` (`lib/widgets.dart`).
+- **Windows `auto_updater` warning**: a benign "non-platform thread" log warning from WinSparkle callbacks (leanflutter/auto_updater#68).
 
-#### Debugging notes (what was investigated and tried)
+### Roadmap
 
-During a crash/performance investigation (Flutter 3.41 → 3.44.9), the following was measured and ruled in/out:
+Shipped changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-- **Self-close crashes** (Windows): root cause was the accessibility/Tooltip engine bug above. `auto_updater` was ruled out (reproduced the crash with it disabled), as were the per-frame feed-status rebuilds.
-- **Click / tab-switch micro-freezes**: root cause is Skia shader compilation (see above). Impeller fixes it in dev builds.
-- The following performance experiments were tried and later **reverted** because they did not resolve the perceived micro-freezes: throttling feed-status notifications, debouncing `AppSettings.save()`, gating the reception status timer on the forwarder state, gating `MessageStats` notifications on counter changes, lazy-mounting the `IndexedStack` pages + `TickerMode`, narrowing the simulation page's `ListenableBuilder`, and scoping the feed-card rebuilds to per-tile status dots.
-- Kept fixes: replacing the stock `Tooltip` with the custom `HoverTooltip` + `InkRipple.splashFactory` (avoid the `ink_sparkle` shader that also failed in tests) to prevent the crashes, and deferring `BoatManager` settings sync to the first post-frame (avoids the "setState() during build" assertion at startup).
+#### Reliability & performance
+- **Reception log**: restore the documented 2000-entry cap and bound the pending flush queue so a burst above 500 msg/s cannot grow memory.
+- **Session archive**: batch writes instead of one open/write/close per AIS frame.
+- **Reception bursts**: chunk simulator emission across frames and keep very long log lines responsive.
+- **`ForwarderService` lifecycle**: add `dispose()` (and stop it from `ReceptionPage.dispose()`) so its status notifier and timers do not outlive the widget tree.
+- **`BoatManager._applyReport`**: throttle counter notifications to the existing 200 ms budget instead of notifying on every change.
 
-### Improvements
+#### Robustness
+- **`AppSettings.load()`**: guard malformed preferences JSON so a corrupted store cannot prevent startup.
+- **Granular settings**: add `save*()` helpers for the stats decode toggle, checksum validation toggle and import format; keep full `save()` for low-frequency changes only.
+- **Replay validation**: wire `tool/ais_replay.dart` into CI with reference AIS captures.
 
-#### Done
-- **Guided onboarding tour** (24 steps): app intro, every tab, the reception workflow, the real add-source / map-filters / destination dialogs (opened and closed without applying), a fake cursor that shows the click, and a confetti finale with a replay button in the title bar.
-- **Norwegian satellite feed (NorSat)** built-in source on port 5632, and a per-destination **AIS message type filter** (multi-fragment messages are filtered consistently).
-- **Conformant NMEA encoding** (validated against pyais + libais): long messages are fragmented to stay under the 82-character limit, variable-length types are no longer padded with zeros, and the type 23 / 14 / 26 field layouts are fixed. Type 26 decoding now uses the sentence fill bits.
-- **Real UDP listening target**: `udpServer` binds its port and serves every peer that sends it a datagram; the UI labels now say who listens ("UDP · listen (server)" vs "UDP · send (client)").
-- **Checksum tool**: no longer crashes on free text, accepts `$` sentences, and only rewrites the line being fixed.
-- **Editor**: "simulate a reception" feeds the frame through the real pipeline (log, statistics, map, forwarding) instead of forwarding only.
-- **In-app RTL-SDR reception** (replaces the "research other AIS input ways" item): integrates [AIS-catcher](https://github.com/jvde-github/AIS-catcher) as an external process — auto-downloaded on first use, with auto-gain and both VHF channels by default. Validated end-to-end on a **physical RTL-SDR Blog V4 dongle**.
-- **Add-source popup tooltips** (see the HoverTooltip workaround above).
-- **RTL-SDR lifecycle logs** in the Reception console (opening / connected with frequency, sample rate, gain and channels / errors / stream closed / disconnected), matching the network feeds.
-- **"Clear the map" button** (remove all vessels) — available on the map page toolbar.
-- Add colors to log (to visually split provider, nmea 4.0 tags, sentance, payload etc)
-
-#### Backlog
-- Reception log is never trimmed: restore the documented 2000-entry cap and bound the pending flush queue.
-- Session archive writes one file per AIS frame (open/write/close, up to 300/s): buffer or batch it.
-- `AppSettings.save()` rewrites ~20 keys on feed toggles and on the stats decode switch: use the granular savers.
-- `BoatManager._applyReport` notifies on every message whenever a counter changes, bypassing the 200 ms throttle.
-- `AppSettings.load()` is unguarded: a corrupted preferences JSON prevents the app from starting.
-- `ForwarderService` has no `dispose()` and the RTL-SDR isolate has no kill fallback: both can outlive their page.
-- Logs processing for NMEA sentences and connection state are in the same pipeline causing some issues between them since there is only one processor — this should be reworked
-- Extend forwarded-stream filtering beyond message type (geographic zone, vessel, etc.)
-- Improve compatibility with other platforms (macOS, iOS and Android)
-- Make verification for memory leaks and performances
-- Continuous replay validation of real AIS recordings (extend `tool/ais_replay.dart`) as a regression harness
-- Compact/minified mode always-on-top pin (top bar, FFI Win32 `SetWindowPos` / `window_manager`)
-- Minified mode
-- Improve log viewport perf for large receptions (variable-height virtualisation, memoised NMEA spans, adaptive cacheExtent / fade for very long frames) and throttle reception burst (chunked simulator emission, batched isolate decode, batched feedStatuses notify)
+#### Features
+- **Forwarding filters**: extend per-destination filtering beyond AIS message type (geographic zone, vessel, etc.).
+- **Minified/compact mode**: add a compact window mode with an always-on-top pin in the title bar (via `bitsdojo_window` / FFI Win32).
+- **Other platforms**: improve macOS, iOS and Android compatibility.
 
 ## 🤝 Contributing
 
