@@ -57,11 +57,9 @@ class AisCatcherFeedPlayer extends ChangeNotifier {
   Future<void> connect() async {
     error = null;
     _status(
-      LogMessage(
-        'rtlSdrOpening',
-        {'device': '#${config.deviceIndex}'},
-        'Starting AIS-catcher for RTL-SDR #${config.deviceIndex}...',
-      ),
+      LogMessage('rtlSdrOpening', {
+        'device': '#${config.deviceIndex}',
+      }, 'Starting AIS-catcher for RTL-SDR #${config.deviceIndex}...'),
     );
 
     try {
@@ -115,11 +113,10 @@ class AisCatcherFeedPlayer extends ChangeNotifier {
             error = '$e';
             isRunning = false;
             _status(
-              LogMessage(
-                'rtlSdrError',
-                {'device': '#${config.deviceIndex}', 'error': '$e'},
-                'AIS-catcher RTL-SDR #${config.deviceIndex} error: $e',
-              ),
+              LogMessage('rtlSdrError', {
+                'device': '#${config.deviceIndex}',
+                'error': '$e',
+              }, 'AIS-catcher RTL-SDR #${config.deviceIndex} error: $e'),
             );
             notifyListeners();
           }
@@ -179,11 +176,9 @@ class AisCatcherFeedPlayer extends ChangeNotifier {
   Future<void> disconnect() async {
     if (isRunning) {
       _status(
-        LogMessage(
-          'rtlSdrDisconnected',
-          {'device': '#${config.deviceIndex}'},
-          'AIS-catcher RTL-SDR #${config.deviceIndex} disconnected.',
-        ),
+        LogMessage('rtlSdrDisconnected', {
+          'device': '#${config.deviceIndex}',
+        }, 'AIS-catcher RTL-SDR #${config.deviceIndex} disconnected.'),
       );
     }
     isRunning = false;
