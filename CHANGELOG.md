@@ -4,6 +4,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-20
+
 ### Added
 - Always-on-top pin in the title bar (Windows, Linux/X11 and macOS), persisted across restarts
 
@@ -165,7 +167,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 ### Added
 - Early releases (v1.0.0 – v1.2.1): initial development iterations
 
-[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.0...HEAD
+[2.9.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.0
 [2.8.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.8.0
 [2.7.5]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.5
 [2.7.4]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.7.4
