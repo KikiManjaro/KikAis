@@ -1129,6 +1129,7 @@
 
   "tooltipLanguage": "Cambiar el idioma de la interfaz. Los diez idiomas están totalmente traducidos; elige «Automático» para seguir el idioma del sistema.",
   "tooltipTheme": "Cambiar el tema de colores: oscuro, claro o alto contraste. El alto contraste mejora la legibilidad.",
+  "tooltipAlwaysOnTop": "Mantiene la ventana de KikAis por encima de las demás ventanas.",
   "tooltipUpdate": "Buscar una nueva versión. Si hay alguna, aparece una insignia verde junto al número de versión.",
 
   "tooltipMapSearch": "Buscar un buque por nombre, MMSI o número IMO y centrar y seguir el mapa sobre él.",

@@ -3498,6 +3498,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '配色テーマを変更します：ダーク、ライト、高コントラスト。高コントラストは読みやすさを向上させます。';
 
   @override
+  String get tooltipAlwaysOnTop => 'KikAis ウィンドウを他のウィンドウより前面に表示します。';
+
+  @override
   String get tooltipUpdate => '新しいバージョンがあるか確認します。ある場合はバージョン番号の横に緑のバッジが表示されます。';
 
   @override

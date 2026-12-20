@@ -3448,6 +3448,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipTheme => '更改配色主题：深色、浅色或高对比度。高对比度可提高可读性。';
 
   @override
+  String get tooltipAlwaysOnTop => '让 KikAis 窗口保持在其他窗口之上。';
+
+  @override
   String get tooltipUpdate => '检查是否有新版本。如果有，版本号旁边会出现一个绿色徽章。';
 
   @override

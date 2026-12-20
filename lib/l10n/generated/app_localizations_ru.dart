@@ -3567,6 +3567,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Изменить цветовую тему: тёмная, светлая или высокая контрастность. Высокая контрастность улучшает читаемость.';
 
   @override
+  String get tooltipAlwaysOnTop => 'Держит окно KikAis поверх остальных окон.';
+
+  @override
   String get tooltipUpdate =>
       'Проверить наличие новой версии. Если она есть, рядом с номером версии появится зелёный значок.';
 

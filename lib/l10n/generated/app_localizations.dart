@@ -6538,6 +6538,12 @@ abstract class AppLocalizations {
   /// **'Defines the color theme: dark, light or high contrast. High contrast improves readability.'**
   String get tooltipTheme;
 
+  /// No description provided for @tooltipAlwaysOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the KikAis window above other windows.'**
+  String get tooltipAlwaysOnTop;
+
   /// No description provided for @tooltipUpdate.
   ///
   /// In en, this message translates to:

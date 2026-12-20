@@ -1129,6 +1129,7 @@
 
   "tooltipLanguage": "Définit la langue de l'interface. Les dix langues sont entièrement traduites ; choisissez « Auto » pour suivre la langue du système.",
   "tooltipTheme": "Définit le thème de couleurs : sombre, clair ou contraste élevé. Le contraste élevé améliore la lisibilité.",
+  "tooltipAlwaysOnTop": "Garde la fenêtre KikAis au-dessus des autres fenêtres.",
   "tooltipUpdate": "Vérifie la disponibilité d'une nouvelle version. Un badge vert apparaît à côté du numéro de version lorsqu'une mise à jour est disponible.",
 
   "tooltipMapSearch": "Recherche un navire par nom, MMSI ou numéro IMO, puis centre et suit la carte sur lui.",

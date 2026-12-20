@@ -84,6 +84,7 @@ This architecture keeps data handling performant while maintaining a responsive,
 - **Isolate-based decoding** keeps the UI fluid even on high-volume streams
 - Light / dark / high-contrast **themes**
 - **Automatic updates** on Windows (WinSparkle), with a manual **"Check for updates"** button in the top bar; a green badge appears next to the version number when a new release is available — click it to update
+- **Always-on-top pin** in the title bar (Windows, Linux/X11, macOS), persisted across restarts
 - Portable executable, installer and zip distributions
 
 ## 📸 Screenshots
@@ -177,7 +178,7 @@ Shipped changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 #### Features
 - **Forwarding filters**: extend per-destination filtering beyond AIS message type (geographic zone, vessel, etc.).
-- **Minified/compact mode**: add a compact window mode with an always-on-top pin in the title bar (via `bitsdojo_window` / FFI Win32).
+- **Minified/compact mode**: add a compact window mode with its always-on-top pin retained in the title bar.
 - **Other platforms**: improve macOS, iOS and Android compatibility.
 
 ## 🤝 Contributing

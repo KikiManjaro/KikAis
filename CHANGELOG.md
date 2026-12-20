@@ -4,6 +4,9 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+### Added
+- Always-on-top pin in the title bar (Windows, Linux/X11 and macOS), persisted across restarts
+
 ## [2.8.0] - 2026-12-20
 
 ### Added

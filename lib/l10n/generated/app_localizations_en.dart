@@ -3552,6 +3552,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Defines the color theme: dark, light or high contrast. High contrast improves readability.';
 
   @override
+  String get tooltipAlwaysOnTop =>
+      'Keeps the KikAis window above other windows.';
+
+  @override
   String get tooltipUpdate =>
       'Checks for a new version. A green badge appears next to the version number when an update is available.';
 

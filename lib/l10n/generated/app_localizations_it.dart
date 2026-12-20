@@ -3565,6 +3565,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cambiare il tema dei colori: scuro, chiaro o ad alto contrasto. L\'alto contrasto migliora la leggibilità.';
 
   @override
+  String get tooltipAlwaysOnTop =>
+      'Mantiene la finestra di KikAis sopra le altre finestre.';
+
+  @override
   String get tooltipUpdate =>
       'Verificare la presenza di una nuova versione. Se disponibile, appare un badge verde accanto al numero di versione.';
 

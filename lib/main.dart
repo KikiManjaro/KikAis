@@ -15,6 +15,7 @@ import 'message_stats.dart';
 import 'swipper.dart';
 import 'themes.dart';
 import 'update_notifier.dart';
+import 'window_always_on_top.dart';
 
 const _appcastUrl = 'https://kikimanjaro.github.io/KikAis/appcast.xml';
 
@@ -65,6 +66,9 @@ Future<void> main() async {
     appWindow.alignment = Alignment.center;
     appWindow.title = 'KikAis';
     appWindow.show();
+    if (settings.alwaysOnTop) {
+      WindowAlwaysOnTop.setPinned(true);
+    }
   });
 }
 

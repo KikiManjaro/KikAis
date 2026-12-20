@@ -1129,6 +1129,7 @@
 
   "tooltipLanguage": "更改界面语言。十种语言均已完整翻译；选择「自动」可跟随操作系统语言。",
   "tooltipTheme": "更改配色主题：深色、浅色或高对比度。高对比度可提高可读性。",
+  "tooltipAlwaysOnTop": "让 KikAis 窗口保持在其他窗口之上。",
   "tooltipUpdate": "检查是否有新版本。如果有，版本号旁边会出现一个绿色徽章。",
 
   "tooltipMapSearch": "按名称、MMSI 或 IMO 编号搜索船舶，然后在地图上居中并跟踪该船。",

@@ -22,6 +22,7 @@ import 'stats_page.dart';
 import 'themes.dart';
 import 'update_notifier.dart';
 import 'widgets.dart';
+import 'window_always_on_top.dart';
 import 'world_map_page.dart';
 
 class SwipperUi extends StatefulWidget {
@@ -301,12 +302,20 @@ class _SwipperUiState extends State<SwipperUi> {
   @override
   Widget build(BuildContext context) {
     final settings = context
-        .select<AppSettings, ({AppTheme theme, String? locale})>(
-          (s) => (theme: s.appTheme, locale: s.localeCode),
+        .select<
+          AppSettings,
+          ({AppTheme theme, String? locale, bool alwaysOnTop})
+        >(
+          (s) => (
+            theme: s.appTheme,
+            locale: s.localeCode,
+            alwaysOnTop: s.alwaysOnTop,
+          ),
         );
     final update = context.watch<UpdateNotifier>();
     final currentTheme = settings.theme;
     final localeCode = settings.locale;
+    final alwaysOnTop = settings.alwaysOnTop;
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
     return WindowBorder(
@@ -519,6 +528,34 @@ class _SwipperUiState extends State<SwipperUi> {
                       ),
                     ),
                   ),
+                  if (WindowAlwaysOnTop.isSupported)
+                    Material(
+                      type: MaterialType.transparency,
+                      child: HoverTooltip(
+                        message: context.l10n.tooltipAlwaysOnTop,
+                        child: IconButton(
+                          icon: Icon(
+                            alwaysOnTop
+                                ? Icons.push_pin
+                                : Icons.push_pin_outlined,
+                            size: 18,
+                            color: alwaysOnTop
+                                ? Theme.of(context).colorScheme.primary
+                                : onSurface,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
+                          onPressed: () {
+                            final next = !alwaysOnTop;
+                            WindowAlwaysOnTop.setPinned(next);
+                            context.read<AppSettings>().setAlwaysOnTop(next);
+                          },
+                        ),
+                      ),
+                    ),
                   const WindowButtons(),
                 ],
               ),

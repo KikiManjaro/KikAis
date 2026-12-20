@@ -1130,6 +1130,7 @@
 
   "tooltipLanguage": "Sprache der Benutzeroberfläche ändern. Alle zehn Sprachen sind vollständig übersetzt; „Auto“ folgt der Sprache des Betriebssystems.",
   "tooltipTheme": "Farbschema wechseln: dunkel, hell oder hoher Kontrast. Hoher Kontrast verbessert die Lesbarkeit.",
+  "tooltipAlwaysOnTop": "Hält das KikAis-Fenster über anderen Fenstern.",
   "tooltipUpdate": "Nach einer neuen Version suchen. Wenn eine verfügbar ist, erscheint ein grünes Abzeichen neben der Versionsnummer.",
 
   "tooltipMapSearch": "Ein Schiff nach Name, MMSI oder IMO-Nummer suchen und die Karte darauf zentrieren und ihm folgen.",

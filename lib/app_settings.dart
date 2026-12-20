@@ -34,6 +34,7 @@ class AppSettings extends ChangeNotifier {
   static const _kLogShowTimestamp = 'logShowTimestamp';
   static const _kLogShowIcons = 'logShowIcons';
   static const _kOnboardingVersion = 'onboardingVersion';
+  static const _kAlwaysOnTop = 'alwaysOnTop';
 
   bool mapClusterEnabled = true;
   bool sendToMap = false;
@@ -49,6 +50,9 @@ class AppSettings extends ChangeNotifier {
   String basemapId = '';
   bool showTrails = true;
   bool showVectors = true;
+
+  /// Keeps the main window above other application windows.
+  bool alwaysOnTop = false;
 
   List<TargetConfig> targets = [];
   final Map<String, bool> feedEnabled = {};
@@ -115,6 +119,13 @@ class AppSettings extends ChangeNotifier {
     showVectors = value;
     notifyListeners();
     saveShowVectors(value);
+  }
+
+  void setAlwaysOnTop(bool value) {
+    if (alwaysOnTop == value) return;
+    alwaysOnTop = value;
+    notifyListeners();
+    saveAlwaysOnTop(value);
   }
 
   void setTargets(List<TargetConfig> value) {
@@ -204,6 +215,7 @@ class AppSettings extends ChangeNotifier {
     logShowTimestamp = prefs.getBool(_kLogShowTimestamp) ?? true;
     logShowIcons = prefs.getBool(_kLogShowIcons) ?? true;
     onboardingVersion = prefs.getInt(_kOnboardingVersion) ?? 0;
+    alwaysOnTop = prefs.getBool(_kAlwaysOnTop) ?? false;
 
     notifyListeners();
   }
@@ -263,6 +275,11 @@ class AppSettings extends ChangeNotifier {
     onboardingVersion = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kOnboardingVersion, value);
+  }
+
+  Future<void> saveAlwaysOnTop(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kAlwaysOnTop, value);
   }
 
   Future<void> saveMapClusterEnabled(bool value) async {
@@ -352,6 +369,7 @@ class AppSettings extends ChangeNotifier {
     await prefs.setBool(_kLogHideStatus, logHideStatus);
     await prefs.setBool(_kLogShowTimestamp, logShowTimestamp);
     await prefs.setBool(_kLogShowIcons, logShowIcons);
+    await prefs.setBool(_kAlwaysOnTop, alwaysOnTop);
     if (localeCode == null) {
       await prefs.remove(_kLocale);
     } else {

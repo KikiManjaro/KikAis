@@ -3558,6 +3558,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het kleurenthema wijzigen: donker, licht of hoog contrast. Hoog contrast verbetert de leesbaarheid.';
 
   @override
+  String get tooltipAlwaysOnTop =>
+      'Houdt het KikAis-venster boven andere vensters.';
+
+  @override
   String get tooltipUpdate =>
       'Controleren op een nieuwe versie. Als die beschikbaar is, verschijnt er een groene badge naast het versienummer.';
 

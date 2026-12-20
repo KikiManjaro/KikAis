@@ -23,6 +23,7 @@ void main() {
       settings.setBasemap('carto-dark');
       settings.setShowTrails(false);
       settings.setShowVectors(false);
+      settings.setAlwaysOnTop(true);
       settings.targets = [
         const TargetConfig(
           id: 't1',
@@ -57,6 +58,7 @@ void main() {
       expect(loaded.basemapId, 'carto-dark');
       expect(loaded.showTrails, isFalse);
       expect(loaded.showVectors, isFalse);
+      expect(loaded.alwaysOnTop, isTrue);
       expect(loaded.targets, hasLength(1));
       expect(loaded.targets.single.name, 'Local');
       expect(loaded.targets.single.host, '10.0.0.1');
@@ -104,6 +106,7 @@ void main() {
     expect(loaded.basemapId, '');
     expect(loaded.showTrails, isTrue);
     expect(loaded.showVectors, isTrue);
+    expect(loaded.alwaysOnTop, isFalse);
     expect(loaded.customFeeds, isEmpty);
     expect(loaded.targets, hasLength(1));
     expect(loaded.targets.single.host, '127.0.0.1');

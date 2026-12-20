@@ -3560,6 +3560,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Farbschema wechseln: dunkel, hell oder hoher Kontrast. Hoher Kontrast verbessert die Lesbarkeit.';
 
   @override
+  String get tooltipAlwaysOnTop =>
+      'Hält das KikAis-Fenster über anderen Fenstern.';
+
+  @override
   String get tooltipUpdate =>
       'Nach einer neuen Version suchen. Wenn eine verfügbar ist, erscheint ein grünes Abzeichen neben der Versionsnummer.';
 

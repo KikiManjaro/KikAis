@@ -1129,6 +1129,7 @@
 
   "tooltipLanguage": "De taal van de interface wijzigen. Alle tien talen zijn volledig vertaald; kies \"Auto\" om de taal van het besturingssysteem te volgen.",
   "tooltipTheme": "Het kleurenthema wijzigen: donker, licht of hoog contrast. Hoog contrast verbetert de leesbaarheid.",
+  "tooltipAlwaysOnTop": "Houdt het KikAis-venster boven andere vensters.",
   "tooltipUpdate": "Controleren op een nieuwe versie. Als die beschikbaar is, verschijnt er een groene badge naast het versienummer.",
 
   "tooltipMapSearch": "Een vaartuig zoeken op naam, MMSI of IMO-nummer en de kaart erop centreren en volgen.",
