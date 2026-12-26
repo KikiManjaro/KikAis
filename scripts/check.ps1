@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) { throw "flutter analyze failed (check infos above)" }
 
 if (-not $NoTest) {
   Write-Host "`n== 3/3 flutter test ==" -ForegroundColor Cyan
-  & flutter test
+  & (Join-Path $PSScriptRoot 'test.ps1')
   if ($LASTEXITCODE -ne 0) { throw "flutter test failed" }
 }
 
