@@ -21,7 +21,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
@@ -44,15 +44,31 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Run tests
-        run: flutter test
+      - name: Run tests with coverage
+        run: flutter test --coverage
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ ! -f coverage/lcov.info ]; then
+            echo "Coverage report missing" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          awk -F: '
+            /^LF:/ { lf += $2 }
+            /^LH:/ { lh += $2 }
+            END {
+              pct = lf > 0 ? 100 * lh / lf : 0
+              printf "Line coverage: %.1f%% (%d/%d lines)\n", pct, lh, lf
+            }
+          ' coverage/lcov.info | tee -a "$GITHUB_STEP_SUMMARY"
 
   secrets-scan:
     name: Secrets scan
@@ -80,7 +96,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
