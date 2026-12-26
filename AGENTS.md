@@ -8,7 +8,7 @@
 - **UI imports:** `package:material_ui/material_ui.dart` (Flutter 3.50 deprecated `package:flutter/material.dart`; `CI` pins 3.50.4)
 - **Desktop:** `bitsdojo_window 0.1.6` custom chrome · `flutter_map 8.3.1` + `latlong2` · `shared_preferences` persistence
 - **IO:** `flutter_libserialport` · `file_selector` · `url_launcher` · `http`/`archive`/`crypto` · `auto_updater` (WinSparkle) + `package_info_plus`
-- **Version:** `pubspec.yaml:19` `2.9.4` (`publish_to: none`, `flutter: generate: true`)
+- **Version:** `pubspec.yaml:19` `2.9.5` (`publish_to: none`, `flutter: generate: true`)
 
 ## Setup & Commands — copy-paste, in order
 
@@ -138,7 +138,7 @@ flutter test --plain-name "HoverTooltip"
 
 - **Branch:** `main` trunk · `feat/*` feature branches · `linux` fork · `gh-pages` deploy target. Worktree `.worktrees/` is gitignored — use it.
 - **Commits:** aspire to Conventional Commits `feat(scope):`, `fix(scope):`, `chore(release):`, `docs:`, `perf:`, `ci:` with scopes `rtlsdr|stats|pages|release`. Keep imperative, low-case after colon.
-- **Version:** `pubspec.yaml: version: 2.6.4` (+build). Release is tag-driven (`release.yml:6 tags: v*|[0-9]*` + `workflow_dispatch`). Tag semver must match pubspec (warns on mismatch). CI extracts `version` via `sed` (`release.yml:29`).
+- **Version:** `pubspec.yaml: version: 2.9.5` (+build). Release is tag-driven (`release.yml:6 tags: v*|[0-9]*` + `workflow_dispatch`). Tag semver must match pubspec (warns on mismatch). CI extracts `version` via `sed` (`release.yml:29`).
 - **CI (`ci.yml`):** `push main` + `pull_request main`, `concurrency: ci-${ref} cancel-in-progress`. Jobs `analyze` → `test` → `secrets-scan` (gitleaks) → `build-windows` (only `push main`, needs analyze+test).
 - **Release (`release.yml`):** `version` → `build-windows` (zip + portable via `make_portable.ps1` + Inno `make_setup.ps1` + appcast `build/pages` → `gh-pages`) → `build-linux` → `release` (`softprops/action-gh-release`).
 - **Push policy:** rebase preferred; no force-push `main`.

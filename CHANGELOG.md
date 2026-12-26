@@ -4,6 +4,20 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.9.5] - 2026-12-26
+
+### Changed
+- Upgraded to Flutter 3.50.4 and migrated Material imports to the official `material_ui` package
+- CI pinned to Flutter 3.50.4, now collects line coverage and prints a summary
+- Added loopback integration tests (TCP/UDP pipeline, multi-fragment decoding, file replay, 2000-frame burst, settings restore) and a reliable test runner script
+
+### Fixed
+- TCP destinations no longer drop frames during bursts (concurrent `flush()` calls on a socket are removed)
+- Corrupted preferences no longer crash startup; invalid saved targets/feeds are ignored and unknown protocols fall back to outbound UDP instead of opening a listening port
+- Removed feeds no longer reappear in feed status; `ForwarderService.start()` is idempotent and logging callback errors are isolated
+- File and serial feeds handle frame-callback failures and oversized lines safely; simulation ticks no longer overlap and overlapping generations are serialized
+- NMEA sentences with impossible fragment counts or fill-bit values are rejected
+
 ## [2.9.4] - 2026-12-20
 
 ### Added
