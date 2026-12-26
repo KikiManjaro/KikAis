@@ -61,6 +61,44 @@ void main() {
     expect(restored.useChannel2, isTrue);
   });
 
+  test('FeedDef sanitizes corrupted numeric fields', () {
+    final restored = FeedDef.fromJson({
+      'key': 'k',
+      'displayName': 'K',
+      'type': 'network',
+      'host': 123,
+      'port': 99999,
+      'intervalMs': 0,
+      'speed': -3,
+      'baudRate': 0,
+      'deviceIndex': -1,
+      'sampleRate': -10,
+      'gainDb': 'high',
+      'loop': 'yes',
+      'useTimestamps': 1,
+      'useChannel1': 'nope',
+    });
+    expect(restored.host, '');
+    expect(restored.port, 0);
+    expect(restored.intervalMs, 1000);
+    expect(restored.speed, 1);
+    expect(restored.baudRate, 38400);
+    expect(restored.deviceIndex, 0);
+    expect(restored.sampleRate, 1024000);
+    expect(restored.gainDb, isNull);
+    expect(restored.loop, isTrue);
+    expect(restored.useTimestamps, isFalse);
+    expect(restored.useChannel1, isTrue);
+  });
+
+  test('FeedDef rejects a JSON object without key or displayName', () {
+    expect(
+      () => FeedDef.fromJson({'displayName': 'No key'}),
+      throwsFormatException,
+    );
+    expect(() => FeedDef.fromJson({'key': 'no-name'}), throwsFormatException);
+  });
+
   group('built-in feeds', () {
     FeedDef byKey(String key) => kFeedDefs.firstWhere(
       (f) => f.key == key,

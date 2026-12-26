@@ -206,10 +206,18 @@ class ForwarderService {
   final StatusCallback? onStatus;
   final Duration reconnectDelay;
 
+  /// How often a feed checks whether it has been silent for too long.
+  final Duration feedWatchdogInterval;
+
+  /// Silence after which a feed socket is forcibly reconnected.
+  final Duration feedSilentTimeout;
+
   ForwarderService({
     required this.onLog,
     this.onStatus,
     this.reconnectDelay = const Duration(seconds: 5),
+    this.feedWatchdogInterval = const Duration(seconds: 15),
+    this.feedSilentTimeout = const Duration(seconds: 45),
   });
 
   void _status(LogMessage m) {
@@ -286,10 +294,11 @@ class ForwarderService {
   }
 
   Future<void> start() async {
+    if (_running) return;
     _stopping = false;
     _running = true;
     await setTargets(configuredTargets);
-    for (var feed in _feeds.values) {
+    for (final feed in List.of(_feeds.values)) {
       unawaited(_connectFeed(feed));
     }
   }
@@ -352,7 +361,15 @@ class ForwarderService {
   }) async {
     if (_feeds.containsKey(name)) return;
 
-    var feed = _FeedConnection(name, flag, host, port, header);
+    final feed = _FeedConnection(
+      name,
+      flag,
+      host,
+      port,
+      header,
+      watchdogInterval: feedWatchdogInterval,
+      silentTimeout: feedSilentTimeout,
+    );
     _feeds[name] = feed;
     feedStatuses.value = {...feedStatuses.value, name: feed.status};
     feed.statusNotifier.addListener(
@@ -373,8 +390,10 @@ class ForwarderService {
   }
 
   Future<void> removeFeed(String name) async {
-    var feed = _feeds.remove(name);
+    final feed = _feeds.remove(name);
     if (feed != null) {
+      _pendingStatuses.remove(name);
+      _cancelStatusTimerIfIdle();
       await feed.disconnect();
       feed.statusNotifier.dispose();
       feedStatuses.value = Map.of(feedStatuses.value)..remove(name);
@@ -394,6 +413,9 @@ class ForwarderService {
         previous.connected != status.connected ||
         previous.connecting != status.connecting ||
         previous.error != status.error) {
+      // An immediate state change supersedes any coalesced counter update.
+      _pendingStatuses.remove(name);
+      _cancelStatusTimerIfIdle();
       feedStatuses.value = {...feedStatuses.value, name: status};
       return;
     }
@@ -406,7 +428,16 @@ class ForwarderService {
     });
   }
 
+  void _cancelStatusTimerIfIdle() {
+    if (_pendingStatuses.isEmpty) {
+      _statusUpdateTimer?.cancel();
+      _statusUpdateTimer = null;
+    }
+  }
+
   void removeFeedStatus(String name) {
+    _pendingStatuses.remove(name);
+    _cancelStatusTimerIfIdle();
     feedStatuses.value = Map.of(feedStatuses.value)..remove(name);
   }
 
@@ -466,7 +497,13 @@ class ForwarderService {
           );
           if (out.isNotEmpty) t.send(out);
         }
-        onLog(normalized, flag, feedName);
+        try {
+          onLog(normalized, flag, feedName);
+        } catch (e) {
+          // A faulty log sink must not tear down the socket listener or
+          // stop the remaining frames of this batch from being forwarded.
+          debugPrint('Forwarder log callback failed: $e');
+        }
       }
     } finally {
       sw.stop();
@@ -636,6 +673,14 @@ class _TargetConnection {
     _sendQueue.enqueue(line);
   }
 
+  /// Writes one frame to a TCP socket. `flush()` is intentionally not called
+  /// here: while a flush is pending, Dart binds the sink and any further
+  /// `write()` throws `StreamSink is bound to a stream`, dropping frames
+  /// during bursts. The socket event loop sends buffered writes on its own.
+  void _writeTcpLine(Socket socket, String line) {
+    socket.write('$line\n');
+  }
+
   Future<void> _write(String line) async {
     try {
       switch (config.protocol) {
@@ -651,35 +696,13 @@ class _TargetConnection {
         case ForwardProtocol.udpClient:
           _udp?.send(line.codeUnits, InternetAddress(config.host), config.port);
         case ForwardProtocol.tcpClient:
-          _tcp?.write('$line\n');
-          // Fire-and-forget flush: don't block event loop when downstream is slow.
-          // The OS TCP buffer handles flow control; awaiting flush would stall
-          // the entire pipeline and cause the feed to back up to 0.0/s.
-          final sw = Stopwatch()..start();
-          _tcp?.flush().then(
-            (_) {
-              sw.stop();
-              PerfProbe.recordTcpFlush(sw.elapsedMicroseconds);
-            },
-            onError: (_) {
-              sw.stop();
-              PerfProbe.recordTcpFlush(sw.elapsedMicroseconds);
-            },
-          );
+          // Never block the pipeline on a slow downstream; the socket event
+          // loop buffers writes (see [_writeTcpLine]).
+          final tcp = _tcp;
+          if (tcp != null) _writeTcpLine(tcp, line);
         case ForwardProtocol.tcpServer:
-          for (var client in List<Socket>.of(_clients)) {
-            client.write('$line\n');
-            final sw = Stopwatch()..start();
-            client.flush().then(
-              (_) {
-                sw.stop();
-                PerfProbe.recordTcpFlush(sw.elapsedMicroseconds);
-              },
-              onError: (_) {
-                sw.stop();
-                PerfProbe.recordTcpFlush(sw.elapsedMicroseconds);
-              },
-            );
+          for (final client in List<Socket>.of(_clients)) {
+            _writeTcpLine(client, line);
           }
       }
     } catch (e) {
@@ -726,15 +749,26 @@ class _FeedConnection {
   Timer? _watchdog;
   DateTime? _connectedAt;
   bool _disposed = false;
+  final Duration watchdogInterval;
+  final Duration silentTimeout;
 
-  static const Duration _watchdogInterval = Duration(seconds: 15);
-  static const Duration _silentTimeout = Duration(seconds: 45);
+  /// Hard cap for a partial line held between two TCP chunks. A peer that
+  /// never sends a newline must not grow the buffer without bound.
+  static const int _maxBufferedChars = 64 * 1024;
 
   FeedStatus get status => statusNotifier.value;
   Future<void> get closed => _closedCompleter.future;
   bool get isDisposed => _disposed;
 
-  _FeedConnection(this.name, this.flag, this.host, this.port, this.header);
+  _FeedConnection(
+    this.name,
+    this.flag,
+    this.host,
+    this.port,
+    this.header, {
+    this.watchdogInterval = const Duration(seconds: 15),
+    this.silentTimeout = const Duration(seconds: 45),
+  });
 
   Future<void> connect(DataCallback onData) async {
     _closedCompleter = Completer<void>();
@@ -785,14 +819,14 @@ class _FeedConnection {
       _setStatus(const FeedStatus(connected: true));
       _connectedAt = DateTime.now();
 
-      // Watchdog: force reconnect if no data for _silentTimeout
+      // Watchdog: force reconnect if no data for [silentTimeout]
       _watchdog?.cancel();
-      _watchdog = Timer.periodic(_watchdogInterval, (_) {
+      _watchdog = Timer.periodic(watchdogInterval, (_) {
         if (_disposed) return;
         final last = statusNotifier.value.lastMessageAt ?? _connectedAt;
         if (last != null &&
             statusNotifier.value.connected &&
-            DateTime.now().difference(last) > _silentTimeout) {
+            DateTime.now().difference(last) > silentTimeout) {
           debugPrint(
             '[FEED] $name: silent for ${DateTime.now().difference(last).inSeconds}s, forcing reconnect',
           );
@@ -812,7 +846,15 @@ class _FeedConnection {
           final lineCount = lines.length - 1;
           PerfProbe.recordChunk(data.length, lineCount);
           _buffer.clear();
-          _buffer.write(lines.removeLast());
+          final tail = lines.removeLast();
+          if (tail.length <= _maxBufferedChars) {
+            _buffer.write(tail);
+          } else {
+            debugPrint(
+              '[FEED] $name: dropping oversized partial line '
+              '(${tail.length} chars)',
+            );
+          }
           for (final line in lines) {
             final trimmed = line.trim();
             if (trimmed.isEmpty) continue;

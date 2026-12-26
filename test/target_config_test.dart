@@ -62,4 +62,58 @@ void main() {
       expect(protocolLabel(p), isNotEmpty);
     }
   });
+
+  test('fromJson never turns an unknown protocol into a listener', () {
+    final unknown = TargetConfig.fromJson({
+      'id': 't1',
+      'name': 'Legacy',
+      'protocol': 'carrier-pigeon',
+      'host': '127.0.0.1',
+      'port': 10110,
+    });
+    expect(unknown.protocol, ForwardProtocol.udpClient);
+
+    final missing = TargetConfig.fromJson({
+      'id': 't2',
+      'name': 'Legacy',
+      'host': '127.0.0.1',
+      'port': 10110,
+    });
+    expect(missing.protocol, ForwardProtocol.udpClient);
+  });
+
+  test('fromJson rejects malformed fields and out-of-range ports', () {
+    Map<String, dynamic> base() => {
+      'id': 't1',
+      'name': 'Bad',
+      'protocol': 'udpClient',
+      'host': '127.0.0.1',
+      'port': 4000,
+    };
+
+    expect(
+      () => TargetConfig.fromJson(base()..['port'] = 0),
+      throwsFormatException,
+    );
+    expect(
+      () => TargetConfig.fromJson(base()..['port'] = 70000),
+      throwsFormatException,
+    );
+    expect(
+      () => TargetConfig.fromJson(base()..['port'] = '4000'),
+      throwsFormatException,
+    );
+    expect(
+      () => TargetConfig.fromJson(base()..remove('host')),
+      throwsFormatException,
+    );
+    expect(
+      () => TargetConfig.fromJson(base()..['enabled'] = 'yes'),
+      throwsFormatException,
+    );
+    expect(
+      () => TargetConfig.fromJson(base()..['allowedTypes'] = 'all'),
+      throwsFormatException,
+    );
+  });
 }

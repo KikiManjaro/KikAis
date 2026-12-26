@@ -60,6 +60,11 @@ class NmeaSentence {
     final seq = int.tryParse(seqRaw.isEmpty ? '0' : seqRaw);
     final fill = int.tryParse(body.substring(commas.last + 1));
     if (total == null || fragment == null || fill == null) return null;
+    // Reject structurally impossible framing early so malformed frames never
+    // reach the AIS bit decoder. Out-of-range fragment indexes stay handled
+    // by the fragment assembler so its dropped-fragment counter stays exact.
+    if (total < 1) return null;
+    if (fill < 0 || fill > 5) return null;
 
     return NmeaSentence(
       talker: body.substring(0, commas[0]),

@@ -63,6 +63,16 @@ void main() {
       expect(NmeaSentence.tryParse('not a sentence'), isNull);
       expect(NmeaSentence.tryParse(''), isNull);
     });
+
+    test('rejects impossible fragment counts and fill-bit values', () {
+      const payload = '15Muq?0P00PD;88MD5MTDww@2D0l';
+      expect(NmeaSentence.tryParse('!AIVDM,0,1,,A,$payload,0*00'), isNull);
+      expect(NmeaSentence.tryParse('!AIVDM,1,1,,A,$payload,6*00'), isNull);
+      expect(NmeaSentence.tryParse('!AIVDM,1,1,,A,$payload,-1*00'), isNull);
+      expect(NmeaSentence.tryParse('!AIVDM,1,1,,A,$payload,5*00'), isNotNull);
+      // Fragment indexes are validated by FragmentAssembler (dropped counter).
+      expect(NmeaSentence.tryParse('!AIVDM,2,3,1,A,$payload,0*00'), isNotNull);
+    });
   });
 
   group('Encoder round-trip', () {

@@ -158,4 +158,90 @@ void main() {
     expect(loaded.targets.single.protocol, ForwardProtocol.tcpClient);
     expect(loaded.targets.single.enabled, isTrue);
   });
+
+  test('AppSettings survives corrupt JSON preferences at startup', () async {
+    SharedPreferences.setMockInitialValues({
+      'targets': '{not valid json',
+      'customFeeds': '[{"key":',
+      'simulation': 'not-json',
+      'nmeaImportFormat': 42,
+      'nmeaImportTagSource': 12,
+      'locale': true,
+      'theme': 7,
+      'onboardingVersion': 'oops',
+      'changelogSeenVersion': 9,
+      'mapLat': 'north',
+      'mapLon': false,
+      'mapZoom': <String, dynamic>{},
+      'mapClusterEnabled': 'yes',
+      'sendToMap': 1,
+      'showTrails': <String, dynamic>{},
+    });
+
+    final loaded = AppSettings();
+    await loaded.load();
+
+    expect(loaded.targets, hasLength(1));
+    expect(loaded.targets.single.protocol, ForwardProtocol.udpClient);
+    expect(loaded.targets.single.enabled, isFalse);
+    expect(loaded.customFeeds, isEmpty);
+    expect(loaded.simConfig.boatCount, greaterThan(0));
+    expect(loaded.nmeaImportFormat, NmeaFormat.passthrough);
+    expect(loaded.nmeaImportTagSource, 'KIKAIS');
+    expect(loaded.localeCode, isNull);
+    expect(loaded.appTheme, AppTheme.dark);
+    expect(loaded.onboardingVersion, 0);
+    expect(loaded.changelogSeenVersion, isNull);
+    expect(loaded.mapLat, isNull);
+    expect(loaded.mapLon, isNull);
+    expect(loaded.mapZoom, isNull);
+    expect(loaded.mapClusterEnabled, isTrue);
+    expect(loaded.sendToMap, isFalse);
+    expect(loaded.showTrails, isTrue);
+  });
+
+  test('AppSettings skips individual invalid entries and keeps good ones', () async {
+    SharedPreferences.setMockInitialValues({
+      'targets':
+          '[{"id":"ok","name":"Good","protocol":"tcpClient","host":"10.0.0.1","port":4000},'
+          '{"id":"bad","name":"No port","protocol":"tcpClient","host":"10.0.0.2"},'
+          '{"id":"bad2","name":"Port out of range","protocol":"udpClient","host":"10.0.0.3","port":70000},'
+          '42]',
+      'customFeeds':
+          '[{"key":"good","displayName":"Good","type":"file","path":"/tmp/a","intervalMs":-5,"speed":0},'
+          '{"displayName":"Missing key"}]',
+      'simulation': '{"seed":7,"boatCount":12}',
+    });
+
+    final loaded = AppSettings();
+    await loaded.load();
+
+    expect(loaded.targets, hasLength(1));
+    expect(loaded.targets.single.id, 'ok');
+    expect(loaded.targets.single.host, '10.0.0.1');
+    expect(loaded.customFeeds, hasLength(1));
+    expect(loaded.customFeeds.single.key, 'good');
+    expect(loaded.customFeeds.single.intervalMs, 1000);
+    expect(loaded.customFeeds.single.speed, 1);
+    expect(loaded.simConfig.seed, 7);
+    expect(loaded.simConfig.boatCount, 12);
+  });
+
+  test(
+    'AppSettings falls back to default targets when all are invalid',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'targets': '{"not":"a list"}',
+        'customFeeds': '{"not":"a list"}',
+        'simulation': '[1,2,3]',
+      });
+      final loaded = AppSettings();
+      await loaded.load();
+      expect(loaded.targets, hasLength(1));
+      expect(loaded.targets.single.protocol, ForwardProtocol.udpClient);
+      expect(loaded.targets.single.port, 33333);
+      expect(loaded.customFeeds, isEmpty);
+      expect(loaded.simConfig.boatCount, greaterThan(0));
+    },
+  );
 }

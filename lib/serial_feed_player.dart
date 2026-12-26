@@ -99,32 +99,40 @@ class SerialFeedPlayer extends ChangeNotifier {
   final StringBuffer _buffer = StringBuffer();
   SerialDevice? _device;
   StreamSubscription<List<int>>? _subscription;
+  bool _disposed = false;
+
+  /// Maximum size of an unterminated line kept across chunks; beyond this the
+  /// partial line is dropped so a noisy/flooded port cannot exhaust memory.
+  final int maxBufferBytes;
 
   SerialFeedPlayer({
     required this.address,
     this.baudRate = 38400,
     SerialDevice? device,
+    this.maxBufferBytes = 64 * 1024,
   }) : _device = device;
 
   /// Opens the serial port and starts reading. On failure the [error] is set
   /// (surfaced as a red feed status) and nothing is emitted.
   Future<void> connect() async {
+    if (isRunning || _disposed) return;
     error = null;
     try {
       final device = _device ??= LibserialportDevice();
       await device.open(address, baudRate);
+      if (_disposed) return;
       isRunning = true;
       _subscription = device.data.listen(
         _onData,
         onError: (Object e) {
-          if (isRunning) {
+          if (isRunning && !_disposed) {
             error = '$e';
             isRunning = false;
             notifyListeners();
           }
         },
         onDone: () {
-          if (isRunning) {
+          if (isRunning && !_disposed) {
             error = 'Serial port closed';
             isRunning = false;
             notifyListeners();
@@ -135,31 +143,52 @@ class SerialFeedPlayer extends ChangeNotifier {
       error = '$e';
       isRunning = false;
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   void _onData(List<int> bytes) {
+    if (_disposed) return;
     _buffer.write(String.fromCharCodes(bytes));
     final lines = _buffer.toString().split('\n');
     _buffer.clear();
-    _buffer.write(lines.removeLast());
+    final tail = lines.removeLast();
+    if (tail.length <= maxBufferBytes) {
+      _buffer.write(tail);
+    } else {
+      debugPrint(
+        'Serial feed $address: dropping oversized partial line '
+        '(${tail.length} chars)',
+      );
+    }
     for (final line in lines) {
       final trimmed = line.trim();
       if (trimmed.isEmpty) continue;
       emittedCount++;
       lastEmitAt = DateTime.now();
       notifyListeners();
-      unawaited(onSentence?.call(trimmed));
+      unawaited(_dispatch(trimmed));
+    }
+  }
+
+  Future<void> _dispatch(String sentence) async {
+    try {
+      await onSentence?.call(sentence);
+    } catch (e) {
+      debugPrint('Serial feed $address: frame handler failed: $e');
     }
   }
 
   Future<void> disconnect() async {
     isRunning = false;
-    await _subscription?.cancel();
+    try {
+      await _subscription?.cancel();
+    } catch (_) {}
     _subscription = null;
-    await _device?.close();
+    try {
+      await _device?.close();
+    } catch (_) {}
     _buffer.clear();
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// Reopens the serial device after a suspend/resume or driver reset.
@@ -184,6 +213,7 @@ class SerialFeedPlayer extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _subscription?.cancel();
     _device?.dispose();
     super.dispose();

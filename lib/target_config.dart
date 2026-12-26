@@ -66,28 +66,55 @@ class TargetConfig {
     'allowedTypes': allowedTypes.toList()..sort(),
   };
 
-  factory TargetConfig.fromJson(Map<String, dynamic> json) => TargetConfig(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    protocol: ForwardProtocol.values.firstWhere(
-      (p) => p.name == json['protocol'],
-      orElse: () => ForwardProtocol.udpServer,
-    ),
-    host: json['host'] as String,
-    port: json['port'] as int,
-    enabled: json['enabled'] as bool? ?? true,
-    sendFormat: NmeaFormat.values.firstWhere(
-      (f) => f.name == json['sendFormat'],
-      orElse: () => NmeaFormat.passthrough,
-    ),
-    tagSourceId: json['tagSourceId'] as String?,
-    allowedTypes:
-        (json['allowedTypes'] as List?)
+  factory TargetConfig.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    final host = json['host'];
+    final port = json['port'];
+    if (id is! String || name is! String || host is! String) {
+      throw const FormatException('Invalid target fields.');
+    }
+    if (port is! int || port < 1 || port > 65535) {
+      throw FormatException('Invalid target port: $port');
+    }
+    final enabled = json['enabled'];
+    if (enabled != null && enabled is! bool) {
+      throw const FormatException('Invalid target enabled flag.');
+    }
+    final tagSourceId = json['tagSourceId'];
+    if (tagSourceId != null && tagSourceId is! String) {
+      throw const FormatException('Invalid target tag source id.');
+    }
+    final rawTypes = json['allowedTypes'];
+    if (rawTypes != null && rawTypes is! List) {
+      throw const FormatException('Invalid allowedTypes list.');
+    }
+    final allowedTypes =
+        (rawTypes as List?)
             ?.whereType<int>()
             .where((type) => type >= 1 && type <= 27)
             .toSet() ??
-        const {},
-  );
+        const <int>{};
+    return TargetConfig(
+      id: id,
+      name: name,
+      // An unknown or missing protocol must never silently turn the app into
+      // a listening server; fall back to outbound UDP like the legacy loader.
+      protocol: ForwardProtocol.values.firstWhere(
+        (p) => p.name == json['protocol'],
+        orElse: () => ForwardProtocol.udpClient,
+      ),
+      host: host,
+      port: port,
+      enabled: enabled as bool? ?? true,
+      sendFormat: NmeaFormat.values.firstWhere(
+        (f) => f.name == json['sendFormat'],
+        orElse: () => NmeaFormat.passthrough,
+      ),
+      tagSourceId: tagSourceId as String?,
+      allowedTypes: allowedTypes,
+    );
+  }
 
   static String newId() => 't${DateTime.now().microsecondsSinceEpoch}';
 }

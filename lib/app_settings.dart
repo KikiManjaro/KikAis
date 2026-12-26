@@ -153,49 +153,66 @@ class AppSettings extends ChangeNotifier {
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    mapClusterEnabled = prefs.getBool(_kCluster) ?? true;
-    sendToMap = prefs.getBool(_kSendToMap) ?? false;
-    decodeEnabled = prefs.getBool(_kDecodeEnabled) ?? true;
-    validateChecksum = prefs.getBool(_kValidateChecksum) ?? true;
-    final themeName = prefs.getString(_kTheme);
+
+    // SharedPreferences getters cast the stored value: a key saved with the
+    // wrong type throws instead of returning null. Startup must never crash
+    // because of a corrupted or hand-edited preference file.
+    T safe<T>(T? Function() read, T fallback) {
+      try {
+        return read() ?? fallback;
+      } catch (e) {
+        debugPrint('Ignoring invalid preference: $e');
+        return fallback;
+      }
+    }
+
+    String? readString(String key) {
+      try {
+        return prefs.getString(key);
+      } catch (e) {
+        debugPrint('Ignoring invalid string preference "$key": $e');
+        return null;
+      }
+    }
+
+    int? readInt(String key) {
+      try {
+        return prefs.getInt(key);
+      } catch (e) {
+        debugPrint('Ignoring invalid int preference "$key": $e');
+        return null;
+      }
+    }
+
+    double? readDouble(String key) {
+      try {
+        return prefs.getDouble(key);
+      } catch (e) {
+        debugPrint('Ignoring invalid double preference "$key": $e');
+        return null;
+      }
+    }
+
+    bool readBool(String key, bool fallback) =>
+        safe(() => prefs.getBool(key), fallback);
+
+    mapClusterEnabled = readBool(_kCluster, true);
+    sendToMap = readBool(_kSendToMap, false);
+    decodeEnabled = readBool(_kDecodeEnabled, true);
+    validateChecksum = readBool(_kValidateChecksum, true);
+    final themeName = readString(_kTheme);
+    appTheme = AppTheme.dark;
     if (themeName != null) {
       appTheme = AppTheme.values.firstWhere(
         (t) => t.name == themeName,
         orElse: () => AppTheme.dark,
       );
     }
-    basemapId = prefs.getString(_kBasemap) ?? '';
-    showTrails = prefs.getBool(_kShowTrails) ?? true;
-    showVectors = prefs.getBool(_kShowVectors) ?? true;
+    basemapId = readString(_kBasemap) ?? '';
+    showTrails = readBool(_kShowTrails, true);
+    showVectors = readBool(_kShowVectors, true);
 
-    final rawTargets = prefs.getString(_kTargets);
-    if (rawTargets != null && rawTargets.isNotEmpty) {
-      targets = (jsonDecode(rawTargets) as List)
-          .map((e) => TargetConfig.fromJson(e as Map<String, dynamic>))
-          .toList();
-    } else if (prefs.getString(_kHost) != null) {
-      targets = [
-        TargetConfig(
-          id: TargetConfig.newId(),
-          name: 'Default',
-          protocol: _legacyProtocol(prefs.getString(_kProtocol)),
-          host: prefs.getString(_kHost) ?? '127.0.0.1',
-          port: prefs.getInt(_kPort) ?? 33333,
-          enabled: true,
-        ),
-      ];
-    } else {
-      targets = [
-        TargetConfig(
-          id: TargetConfig.newId(),
-          name: 'Default',
-          protocol: ForwardProtocol.udpClient,
-          host: '127.0.0.1',
-          port: 33333,
-          enabled: false,
-        ),
-      ];
-    }
+    targets = _loadTargets(readString, readInt);
 
     feedEnabled
       ..clear()
@@ -203,41 +220,114 @@ class AppSettings extends ChangeNotifier {
         for (final k in prefs.getKeys().where(
           (k) => k.startsWith(_kFeedPrefix),
         ))
-          k.substring(_kFeedPrefix.length): prefs.getBool(k) ?? false,
+          k.substring(_kFeedPrefix.length): readBool(k, false),
       });
 
-    final raw = prefs.getString(_kCustomFeeds);
-    customFeeds = raw == null
-        ? []
-        : (jsonDecode(raw) as List)
-              .map((e) => FeedDef.fromJson(e as Map<String, dynamic>))
-              .toList();
-
-    final simRaw = prefs.getString(_kSimulation);
-    if (simRaw != null && simRaw.isNotEmpty) {
-      simConfig = SimFleetConfig.fromJson(
-        jsonDecode(simRaw) as Map<String, dynamic>,
-      );
-    }
+    customFeeds = _loadCustomFeeds(readString(_kCustomFeeds));
+    simConfig = _loadSimConfig(readString(_kSimulation));
 
     nmeaImportFormat = NmeaFormat.values.firstWhere(
-      (f) => f.name == prefs.getString(_kImportFormat),
+      (f) => f.name == readString(_kImportFormat),
       orElse: () => NmeaFormat.passthrough,
     );
-    nmeaImportTagSource = prefs.getString(_kImportTagSource) ?? 'KIKAIS';
-    localeCode = prefs.getString(_kLocale);
-    logShowFeedNames = prefs.getBool(_kLogShowFeedNames) ?? true;
-    logHideStatus = prefs.getBool(_kLogHideStatus) ?? false;
-    logShowTimestamp = prefs.getBool(_kLogShowTimestamp) ?? true;
-    logShowIcons = prefs.getBool(_kLogShowIcons) ?? true;
-    onboardingVersion = prefs.getInt(_kOnboardingVersion) ?? 0;
-    changelogSeenVersion = prefs.getString(_kChangelogSeenVersion);
-    alwaysOnTop = prefs.getBool(_kAlwaysOnTop) ?? false;
-    mapLat = prefs.getDouble(_kMapLat);
-    mapLon = prefs.getDouble(_kMapLon);
-    mapZoom = prefs.getDouble(_kMapZoom);
+    nmeaImportTagSource = readString(_kImportTagSource) ?? 'KIKAIS';
+    localeCode = readString(_kLocale);
+    logShowFeedNames = readBool(_kLogShowFeedNames, true);
+    logHideStatus = readBool(_kLogHideStatus, false);
+    logShowTimestamp = readBool(_kLogShowTimestamp, true);
+    logShowIcons = readBool(_kLogShowIcons, true);
+    onboardingVersion = readInt(_kOnboardingVersion) ?? 0;
+    changelogSeenVersion = readString(_kChangelogSeenVersion);
+    alwaysOnTop = readBool(_kAlwaysOnTop, false);
+    mapLat = readDouble(_kMapLat);
+    mapLon = readDouble(_kMapLon);
+    mapZoom = readDouble(_kMapZoom);
 
     notifyListeners();
+  }
+
+  List<TargetConfig> _loadTargets(
+    String? Function(String) readString,
+    int? Function(String) readInt,
+  ) {
+    final rawTargets = readString(_kTargets);
+    if (rawTargets != null && rawTargets.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawTargets);
+        if (decoded is List) {
+          final parsed = <TargetConfig>[];
+          for (final entry in decoded) {
+            if (entry is! Map) continue;
+            try {
+              parsed.add(TargetConfig.fromJson(entry.cast<String, dynamic>()));
+            } catch (e) {
+              debugPrint('Ignoring invalid saved target: $e');
+            }
+          }
+          if (parsed.isNotEmpty) return parsed;
+        }
+      } catch (e) {
+        debugPrint('Ignoring corrupt saved targets: $e');
+      }
+    }
+    final legacyHost = readString(_kHost);
+    if (legacyHost != null) {
+      final port = readInt(_kPort) ?? 33333;
+      return [
+        TargetConfig(
+          id: TargetConfig.newId(),
+          name: 'Default',
+          protocol: _legacyProtocol(readString(_kProtocol)),
+          host: legacyHost,
+          port: port >= 1 && port <= 65535 ? port : 33333,
+          enabled: true,
+        ),
+      ];
+    }
+    return [
+      TargetConfig(
+        id: TargetConfig.newId(),
+        name: 'Default',
+        protocol: ForwardProtocol.udpClient,
+        host: '127.0.0.1',
+        port: 33333,
+        enabled: false,
+      ),
+    ];
+  }
+
+  List<FeedDef> _loadCustomFeeds(String? raw) {
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return [];
+      final feeds = <FeedDef>[];
+      for (final entry in decoded) {
+        if (entry is! Map) continue;
+        try {
+          feeds.add(FeedDef.fromJson(entry.cast<String, dynamic>()));
+        } catch (e) {
+          debugPrint('Ignoring invalid saved custom feed: $e');
+        }
+      }
+      return feeds;
+    } catch (e) {
+      debugPrint('Ignoring corrupt saved custom feeds: $e');
+      return [];
+    }
+  }
+
+  SimFleetConfig _loadSimConfig(String? raw) {
+    if (raw == null || raw.isEmpty) return SimFleetConfig();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return SimFleetConfig.fromJson(decoded.cast<String, dynamic>());
+      }
+    } catch (e) {
+      debugPrint('Ignoring corrupt saved simulation config: $e');
+    }
+    return SimFleetConfig();
   }
 
   /// Fallback for the legacy single-target preferences and for a protocol

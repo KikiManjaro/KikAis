@@ -96,6 +96,12 @@ class FileFeedPlayer extends ChangeNotifier {
   /// Reads the file and splits it into non-empty lines. On failure the
   /// [error] is set (surfaced as a red feed status) and nothing is emitted.
   Future<void> load() async {
+    // Reloading a running replay must cancel the old schedule first.
+    if (isRunning) {
+      isRunning = false;
+      _timer?.cancel();
+      _timer = null;
+    }
     _loaded = false;
     error = null;
     try {
@@ -181,7 +187,17 @@ class FileFeedPlayer extends ChangeNotifier {
     emittedCount++;
     lastEmitAt = DateTime.now();
     if (!_disposed) notifyListeners();
-    await onSentence?.call(line);
+    try {
+      await onSentence?.call(line);
+    } catch (e) {
+      if (_disposed) return;
+      error = '$e';
+      isRunning = false;
+      _timer?.cancel();
+      _timer = null;
+      notifyListeners();
+      return;
+    }
     if (!_disposed && isRunning) _scheduleNext(delay);
   }
 

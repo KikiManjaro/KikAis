@@ -188,4 +188,62 @@ void main() {
 
     player.dispose();
   });
+
+  test('a throwing frame handler does not stop the serial stream', () async {
+    final device = SimulatedSerialDevice();
+    final player = SerialFeedPlayer(address: 'COM1', device: device);
+    final emitted = <String>[];
+    player.onSentence = (n) async {
+      if (emitted.isEmpty) {
+        emitted.add('threw');
+        throw StateError('boom');
+      }
+      emitted.add(n);
+    };
+    await player.connect();
+
+    device.sendSentence(sentence);
+    await Future<void>.delayed(Duration.zero);
+    device.sendSentence(sentence);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, ['threw', sentence]);
+    expect(player.isRunning, isTrue);
+    await player.disconnect();
+    player.dispose();
+  });
+
+  test('drops an oversized unterminated line and keeps parsing', () async {
+    final device = SimulatedSerialDevice();
+    final player = SerialFeedPlayer(
+      address: 'COM1',
+      device: device,
+      maxBufferBytes: 16,
+    );
+    final emitted = <String>[];
+    player.onSentence = (n) async => emitted.add(n);
+    await player.connect();
+
+    device.send(utf8.encode('x' * 64));
+    await Future<void>.delayed(Duration.zero);
+    device.sendSentence(sentence);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(emitted, [sentence]);
+    expect(player.emittedCount, 1);
+    await player.disconnect();
+    player.dispose();
+  });
+
+  test('connect twice opens the device only once', () async {
+    final device = SimulatedSerialDevice();
+    final player = SerialFeedPlayer(address: 'COM1', device: device);
+    player.onSentence = (n) async {};
+    await player.connect();
+    await player.connect();
+
+    expect(device.opened, ['COM1@38400']);
+    await player.disconnect();
+    player.dispose();
+  });
 }

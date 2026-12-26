@@ -83,31 +83,62 @@ class FeedDef {
   };
 
   /// Legacy JSON without a "type" field is treated as a network feed so
-  /// previously saved custom feeds keep working.
-  factory FeedDef.fromJson(Map<String, dynamic> json) => FeedDef(
-    key: json['key'] as String,
-    displayName: json['displayName'] as String,
-    type: FeedType.values.firstWhere(
-      (t) => t.name == json['type'],
-      orElse: () => FeedType.network,
-    ),
-    host: json['host'] as String? ?? '',
-    port: json['port'] as int? ?? 0,
-    header: json['header'] as String?,
-    path: json['path'] as String?,
-    intervalMs: json['intervalMs'] as int? ?? 1000,
-    loop: json['loop'] as bool? ?? true,
-    useTimestamps: json['useTimestamps'] as bool? ?? false,
-    speed: json['speed'] as int? ?? 1,
-    serialPort: json['serialPort'] as String?,
-    baudRate: json['baudRate'] as int? ?? 38400,
-    deviceIndex: json['deviceIndex'] as int? ?? 0,
-    gainDb: json['gainDb'] as int?,
-    sampleRate: json['sampleRate'] as int? ?? 1024000,
-    useChannel1: json['useChannel1'] as bool? ?? true,
-    useChannel2: json['useChannel2'] as bool? ?? true,
-    tooltip: json['tooltip'] as String?,
-  );
+  /// previously saved custom feeds keep working. Out-of-range numeric fields
+  /// are sanitized to their defaults so a corrupted preference cannot break
+  /// replays or hardware opening.
+  factory FeedDef.fromJson(Map<String, dynamic> json) {
+    final key = json['key'];
+    final displayName = json['displayName'];
+    if (key is! String || displayName is! String) {
+      throw const FormatException('Invalid feed definition.');
+    }
+    String? optionalString(String field) {
+      final value = json[field];
+      return value is String ? value : null;
+    }
+
+    int parsePositiveInt(String field, int fallback, {int min = 1}) {
+      final value = json[field];
+      if (value is int && value >= min) return value;
+      return fallback;
+    }
+
+    final rawPort = json['port'];
+    final port = rawPort is int && rawPort >= 0 && rawPort <= 65535
+        ? rawPort
+        : 0;
+    final rawGain = json['gainDb'];
+    return FeedDef(
+      key: key,
+      displayName: displayName,
+      type: FeedType.values.firstWhere(
+        (t) => t.name == json['type'],
+        orElse: () => FeedType.network,
+      ),
+      host: optionalString('host') ?? '',
+      port: port,
+      header: optionalString('header'),
+      path: optionalString('path'),
+      intervalMs: parsePositiveInt('intervalMs', 1000),
+      loop: json['loop'] is bool ? json['loop'] as bool : true,
+      useTimestamps: json['useTimestamps'] is bool
+          ? json['useTimestamps'] as bool
+          : false,
+      speed: parsePositiveInt('speed', 1),
+      serialPort: optionalString('serialPort'),
+      baudRate: parsePositiveInt('baudRate', 38400),
+      deviceIndex: parsePositiveInt('deviceIndex', 0, min: 0),
+      gainDb: rawGain is int ? rawGain : null,
+      sampleRate: parsePositiveInt('sampleRate', 1024000),
+      useChannel1: json['useChannel1'] is bool
+          ? json['useChannel1'] as bool
+          : true,
+      useChannel2: json['useChannel2'] is bool
+          ? json['useChannel2'] as bool
+          : true,
+      tooltip: optionalString('tooltip'),
+    );
+  }
 }
 
 const List<FeedDef> kFeedDefs = [

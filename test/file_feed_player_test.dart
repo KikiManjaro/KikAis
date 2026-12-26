@@ -212,4 +212,40 @@ void main() {
     expect(player.deltasMs, [100, 1000]);
     player.dispose();
   });
+
+  test('stops and surfaces an error when the frame handler throws', () async {
+    final path = await writeLines(['!A', '!B']);
+    final player = FileFeedPlayer(path: path, intervalMs: 20, loop: true);
+    await player.load();
+    var calls = 0;
+    player.onSentence = (n) async {
+      calls++;
+      throw StateError('sink failed');
+    };
+    player.start();
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+
+    expect(calls, 1);
+    expect(player.isRunning, isFalse);
+    expect(player.error, contains('sink failed'));
+    expect(player.status.error, isNotNull);
+    player.dispose();
+  });
+
+  test('load while running cancels the previous replay', () async {
+    final path = await writeLines(['!A', '!A', '!A']);
+    final player = FileFeedPlayer(path: path, intervalMs: 20, loop: true);
+    await player.load();
+    var count = 0;
+    player.onSentence = (n) async => count++;
+    player.start();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await player.load();
+
+    expect(player.isRunning, isFalse);
+    final emittedAtReload = count;
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    expect(count, emittedAtReload);
+    player.dispose();
+  });
 }
