@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ais/ais_decoder.dart' show NmeaTagBlock;
 import 'forwarder_service.dart' show LogMessage;

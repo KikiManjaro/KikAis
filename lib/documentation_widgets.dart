@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ais/src/utils/convert_char_to_bin.dart' show aisDataChars;
 import 'documentation_content.dart';

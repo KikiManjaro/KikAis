@@ -4,10 +4,11 @@
 
 ## Tech Stack
 
-- **Flutter stable + Dart ^3.9.0** · `flutter_lints` + strict `analysis_options.yaml:11` (`strict-casts/inference/raw-types`) · `provider 6.0.5` (only state mgmt)
+- **Flutter 3.50.4 + Dart ^3.9.0** · `flutter_lints` + strict `analysis_options.yaml:11` (`strict-casts/inference/raw-types`) · `provider 6.0.5` (only state mgmt)
+- **UI imports:** `package:material_ui/material_ui.dart` (Flutter 3.50 deprecated `package:flutter/material.dart`; `CI` pins 3.50.4)
 - **Desktop:** `bitsdojo_window 0.1.6` custom chrome · `flutter_map 8.3.1` + `latlong2` · `shared_preferences` persistence
 - **IO:** `flutter_libserialport` · `file_selector` · `url_launcher` · `http`/`archive`/`crypto` · `auto_updater` (WinSparkle) + `package_info_plus`
-- **Version:** `pubspec.yaml:19` `2.6.4` (`publish_to: none`, `flutter: generate: true`)
+- **Version:** `pubspec.yaml:19` `2.9.4` (`publish_to: none`, `flutter: generate: true`)
 
 ## Setup & Commands — copy-paste, in order
 
@@ -15,9 +16,11 @@
 flutter pub get                          # also triggers gen-l10n
 flutter gen-l10n                         # after any ARB edit; must leave lib/l10n/untranslated.json == {}
 flutter analyze                          # must be 0 errors (strict-casts/inference/raw-types enabled)
-flutter test                             # 48 tests (unit + widget + tools_data + sdr)
+flutter test                             # all tests (unit + widget + integration + sdr)
 flutter test test/boatmanager_test.dart  # single file
-flutter test --name "MMSI lookup"        # single test by name
+flutter test test/integration            # loopback end-to-end sockets/file/prefs suite
+flutter test --coverage                  # line coverage in coverage/lcov.info (CI summary)
+pwsh scripts/test.ps1                    # reliable runner; per-file fallback if flutter_tester crashes
 pwsh scripts/check.ps1                   # single-command verify: format + analyze + test (MUST run before done)
 flutter build windows --release
 flutter build linux --release            # needs sudo apt install libgtk-3-dev ninja-build
@@ -84,7 +87,7 @@ Generated: `lib/l10n/generated/**` only. No `*.freezed.dart`/`*.g.dart` in this 
 
 **NMEA formatting (`lib/ais/src/nmea/nmea_format.dart`):** `NmeaFormat {passthrough, strip, tag}` + `applyNmeaFormat(line, format, sourceId)` + `buildTagBlock(s:,t:msSinceUtcMidnight,c:)`. Reception import format `AppSettings.nmeaImportFormat` + `nmeaImportTagSource`; per-target `TargetConfig.sendFormat/tagSourceId`. Use helpers, don't hand-build tag blocks.
 
-**Forwarder (`lib/forwarder_service.dart`):** `ForwarderService.feedStatuses: ValueNotifier<Map<String,FeedStatus>>`, `_FeedConnection` (Socket + reconnect 5s) + `_TargetConnection` (UDP/TCP). `ForwardProtocol.udpServer` **listens** on `port` (exclusive bind) and forwards to every peer that sent it a datagram (`kUdpPeerTimeout` 60 s, `kMaxUdpPeers` 32); `udpClient` sends to `host:port`; `tcpServer` listens on `port`; `tcpClient` connects to `host:port`. Listening modes ignore `host` (`0.0.0.0`). UI labels are role-based (`protocolUdpServer` = "UDP · listen (server)"): never say "client/server" without saying who listens. `FeedStatus {connecting, connected, error, messageCount, lastMessageAt}` consumed by `reception_page.dart:46 feedDotColor()` grey/red/orange/green via `feedStaleAfter 10s`. `_handleData` normalizes via `importFormat`, forwards to all enabled targets, `onLog`. Fire-and-forget `tcp flush` — never `await` it in pipeline.
+**Forwarder (`lib/forwarder_service.dart`):** `ForwarderService.feedStatuses: ValueNotifier<Map<String,FeedStatus>>`, `_FeedConnection` (Socket + reconnect 5s) + `_TargetConnection` (UDP/TCP). `ForwardProtocol.udpServer` **listens** on `port` (exclusive bind) and forwards to every peer that sent it a datagram (`kUdpPeerTimeout` 60 s, `kMaxUdpPeers` 32); `udpClient` sends to `host:port`; `tcpServer` listens on `port`; `tcpClient` connects to `host:port`. Listening modes ignore `host` (`0.0.0.0`). UI labels are role-based (`protocolUdpServer` = "UDP · listen (server)"): never say "client/server" without saying who listens. `FeedStatus {connecting, connected, error, messageCount, lastMessageAt}` consumed by `reception_page.dart:46 feedDotColor()` grey/red/orange/green via `feedStaleAfter 10s`. `_handleData` normalizes via `importFormat`, forwards to all enabled targets, `onLog`. TCP targets use `socket.write` only — never `flush()` (a pending flush binds the sink and concurrent writes throw `StreamSink is bound to a stream`, dropping frames in bursts).
 
 **Onboarding (`lib/onboarding/`):** `showcaseview` tour, gated by `AppSettings.onboardingVersion` vs `kOnboardingVersion` — **never** keyed on the app version, so an update never replays it; the title-bar school icon replays on demand. Steps live in `OnboardingStep` (tab index + `GlobalKey` + l10n title/body), `OnboardingController` switches the tab then starts **one** key at a time (single-key chaining is what allows cross-tab steps). `onboardingStep()` returns the plain child when the overlay is not registered (pages mounted alone in tests). `Showcase` requires `ShowcaseView.register` before mounting: the shell registers in `didChangeDependencies`. Tab switches are **simulated clicks** (`PointerDown/Up` on keyed `NavigationDestination`s), preceded by a fake cursor (`tour_cursor.dart`, own `OverlayEntry` above the veil, `IgnorePointer`) that glides in and pulses.
 

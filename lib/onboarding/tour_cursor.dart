@@ -1,5 +1,5 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Identifier of the painted pointer, for widget tests.
 const Key tourCursorKey = ValueKey('tour-cursor');
