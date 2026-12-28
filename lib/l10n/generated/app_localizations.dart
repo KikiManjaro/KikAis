@@ -1305,96 +1305,6 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get simVesselOther;
 
-  /// No description provided for @simType1.
-  ///
-  /// In en, this message translates to:
-  /// **'Position report (1/2/3)'**
-  String get simType1;
-
-  /// No description provided for @simType5.
-  ///
-  /// In en, this message translates to:
-  /// **'Static & Voyage (5)'**
-  String get simType5;
-
-  /// No description provided for @simType9.
-  ///
-  /// In en, this message translates to:
-  /// **'SAR aircraft (9)'**
-  String get simType9;
-
-  /// No description provided for @simType18.
-  ///
-  /// In en, this message translates to:
-  /// **'Class B position (18)'**
-  String get simType18;
-
-  /// No description provided for @simType19.
-  ///
-  /// In en, this message translates to:
-  /// **'Class B extended (19)'**
-  String get simType19;
-
-  /// No description provided for @simType27.
-  ///
-  /// In en, this message translates to:
-  /// **'Long range (27)'**
-  String get simType27;
-
-  /// No description provided for @simType4.
-  ///
-  /// In en, this message translates to:
-  /// **'Base station (4)'**
-  String get simType4;
-
-  /// No description provided for @simType21.
-  ///
-  /// In en, this message translates to:
-  /// **'Aid to navigation (21)'**
-  String get simType21;
-
-  /// No description provided for @simType8.
-  ///
-  /// In en, this message translates to:
-  /// **'Weather broadcast (8)'**
-  String get simType8;
-
-  /// No description provided for @simType11.
-  ///
-  /// In en, this message translates to:
-  /// **'UTC/date response (11)'**
-  String get simType11;
-
-  /// No description provided for @simType12.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety addressed (12)'**
-  String get simType12;
-
-  /// No description provided for @simType14.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety broadcast (14)'**
-  String get simType14;
-
-  /// No description provided for @simType22.
-  ///
-  /// In en, this message translates to:
-  /// **'Channel management (22)'**
-  String get simType22;
-
-  /// No description provided for @simType23.
-  ///
-  /// In en, this message translates to:
-  /// **'Group assignment (23)'**
-  String get simType23;
-
-  /// No description provided for @simType24.
-  ///
-  /// In en, this message translates to:
-  /// **'Class B static (24)'**
-  String get simType24;
-
   /// No description provided for @simTitle.
   ///
   /// In en, this message translates to:
@@ -1622,6 +1532,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content'**
   String get simContentSection;
+
+  /// No description provided for @simAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types (27)'**
+  String get simAllTypes;
+
+  /// No description provided for @simDialogueTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialogue texts (one per line)'**
+  String get simDialogueTexts;
 
   /// No description provided for @simSafetyTexts.
   ///

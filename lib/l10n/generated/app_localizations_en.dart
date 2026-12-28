@@ -666,51 +666,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get simVesselOther => 'Other';
 
   @override
-  String get simType1 => 'Position report (1/2/3)';
-
-  @override
-  String get simType5 => 'Static & Voyage (5)';
-
-  @override
-  String get simType9 => 'SAR aircraft (9)';
-
-  @override
-  String get simType18 => 'Class B position (18)';
-
-  @override
-  String get simType19 => 'Class B extended (19)';
-
-  @override
-  String get simType27 => 'Long range (27)';
-
-  @override
-  String get simType4 => 'Base station (4)';
-
-  @override
-  String get simType21 => 'Aid to navigation (21)';
-
-  @override
-  String get simType8 => 'Weather broadcast (8)';
-
-  @override
-  String get simType11 => 'UTC/date response (11)';
-
-  @override
-  String get simType12 => 'Safety addressed (12)';
-
-  @override
-  String get simType14 => 'Safety broadcast (14)';
-
-  @override
-  String get simType22 => 'Channel management (22)';
-
-  @override
-  String get simType23 => 'Group assignment (23)';
-
-  @override
-  String get simType24 => 'Class B static (24)';
-
-  @override
   String get simTitle => 'Simulation';
 
   @override
@@ -825,6 +780,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get simContentSection => 'Content';
+
+  @override
+  String get simAllTypes => 'All types (27)';
+
+  @override
+  String get simDialogueTexts => 'Dialogue texts (one per line)';
 
   @override
   String get simSafetyTexts => 'Safety texts (one per line)';

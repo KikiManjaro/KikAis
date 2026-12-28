@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'app_settings.dart';
 import 'boatmanager.dart';
+import 'labels.dart' show messageTypeLabel;
 import 'l10n/country_names.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'l10n_ext.dart';
@@ -26,24 +27,8 @@ String vesselTypeLabel(int type, AppLocalizations l10n) => switch (type) {
 };
 
 /// Localized name of a simulated AIS message type.
-String simTypeLabel(int type, AppLocalizations l10n) => switch (type) {
-  1 => l10n.simType1,
-  5 => l10n.simType5,
-  9 => l10n.simType9,
-  18 => l10n.simType18,
-  19 => l10n.simType19,
-  27 => l10n.simType27,
-  4 => l10n.simType4,
-  21 => l10n.simType21,
-  8 => l10n.simType8,
-  11 => l10n.simType11,
-  12 => l10n.simType12,
-  14 => l10n.simType14,
-  22 => l10n.simType22,
-  23 => l10n.simType23,
-  24 => l10n.simType24,
-  _ => 'T$type',
-};
+String simTypeLabel(int type, AppLocalizations l10n) =>
+    '${messageTypeLabel(type, l10n)} ($type)';
 
 /// Simulation tab: configures a personalizable fleet of vessels around a chosen
 /// location. The fleet is emitted when the "Simulation" feed on the Reception
@@ -89,6 +74,7 @@ class _SimulationPageState extends State<SimulationPage> {
   final _classBPctC = TextEditingController();
   final _regenEveryC = TextEditingController();
   final _safetyTextsC = TextEditingController();
+  final _dialogueTextsC = TextEditingController();
   final _destinationsC = TextEditingController();
   final _mmsiMidFocus = FocusNode();
   final _locationFocus = FocusNode();
@@ -154,6 +140,7 @@ class _SimulationPageState extends State<SimulationPage> {
       _classBPctC,
       _regenEveryC,
       _safetyTextsC,
+      _dialogueTextsC,
       _destinationsC,
     ]) {
       c.dispose();
@@ -185,11 +172,19 @@ class _SimulationPageState extends State<SimulationPage> {
     _classBPctC.text = '${config.classBPercent}';
     _regenEveryC.text = '${config.regenEveryTicks}';
     _safetyTextsC.text = config.safetyTexts.join('\n');
+    _dialogueTextsC.text = config.dialogueTexts.join('\n');
     _destinationsC.text = config.destinations.join('\n');
   }
 
   List<String> _parseLines(String text) => text
       .split(RegExp(r'[\n,]'))
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+
+  /// Free-text dialogue lines may contain commas, so only line breaks split.
+  List<String> _parseDialogueLines(String text) => text
+      .split(RegExp(r'\r?\n'))
       .map((e) => e.trim())
       .where((e) => e.isNotEmpty)
       .toList();
@@ -234,6 +229,7 @@ class _SimulationPageState extends State<SimulationPage> {
       realisticMmsi: _draftRealisticMmsi,
       namePrefix: _namePrefixC.text,
       safetyTexts: _parseLines(_safetyTextsC.text),
+      dialogueTexts: _parseDialogueLines(_dialogueTextsC.text),
       destinations: _parseLines(_destinationsC.text),
       zoneShape: _draftZoneShape,
       transitPercent: int.tryParse(_transitC.text) ?? sim.config.transitPercent,
@@ -859,6 +855,7 @@ class _SimulationPageState extends State<SimulationPage> {
                   runSpacing: 12,
                   children: [
                     _multiField(_safetyTextsC, context.l10n.simSafetyTexts),
+                    _multiField(_dialogueTextsC, context.l10n.simDialogueTexts),
                     _multiField(
                       _destinationsC,
                       context.l10n.simDestinations,
@@ -952,34 +949,54 @@ class _SimulationPageState extends State<SimulationPage> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final entry in kSimTypeLabels.entries)
-                      HoverTooltip(
-                        message: context.l10n.tooltipSimMessageType,
-                        child: SizedBox(
-                          width: 210,
-                          child: CheckboxListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            title: Text(
-                              simTypeLabel(entry.key, context.l10n),
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            value: _draftTypes.contains(entry.key),
-                            onChanged: (v) => setState(() {
-                              if (v == true) {
-                                _draftTypes.add(entry.key);
-                              } else {
-                                _draftTypes.remove(entry.key);
-                              }
-                            }),
-                          ),
-                        ),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(
+                        () => _draftTypes = kSimMessageTypes.toSet(),
                       ),
+                      icon: const Icon(Icons.done_all, size: 16),
+                      label: Text(
+                        context.l10n.simAllTypes,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 4,
+                      children: [
+                        for (final type in kSimMessageTypes)
+                          HoverTooltip(
+                            message: context.l10n.tooltipSimMessageType,
+                            child: SizedBox(
+                              width: 230,
+                              child: CheckboxListTile(
+                                dense: true,
+                                contentPadding: EdgeInsets.zero,
+                                controlAffinity:
+                                    ListTileControlAffinity.leading,
+                                title: Text(
+                                  simTypeLabel(type, context.l10n),
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                value: _draftTypes.contains(type),
+                                onChanged: (v) => setState(() {
+                                  if (v == true) {
+                                    _draftTypes.add(type);
+                                  } else {
+                                    _draftTypes.remove(type);
+                                  }
+                                }),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

@@ -35,24 +35,47 @@ const List<(int, String)> kSimVesselTypes = [
   (90, 'Other'),
 ];
 
-/// Message types the fleet can emit, with their label shown in the UI.
-const Map<int, String> kSimTypeLabels = {
-  1: 'Position report (1/2/3)',
-  5: 'Static & Voyage (5)',
-  9: 'SAR aircraft (9)',
-  18: 'Class B position (18)',
-  19: 'Class B extended (19)',
-  27: 'Long range (27)',
-  4: 'Base station (4)',
-  21: 'Aid to navigation (21)',
-  8: 'Weather broadcast (8)',
-  11: 'UTC/date response (11)',
-  12: 'Safety addressed (12)',
-  14: 'Safety broadcast (14)',
-  22: 'Channel management (22)',
-  23: 'Group assignment (23)',
-  24: 'Class B static (24)',
-};
+/// All AIS message types the simulator can emit, in display order.
+const List<int> kSimMessageTypes = [
+  1,
+  2,
+  3,
+  9,
+  18,
+  19,
+  27,
+  5,
+  24,
+  21,
+  4,
+  10,
+  11,
+  15,
+  16,
+  20,
+  22,
+  23,
+  12,
+  13,
+  14,
+  6,
+  7,
+  8,
+  17,
+  25,
+  26,
+];
+
+/// Default free-text exchange used when types 12 (addressed safety) and 13
+/// (safety acknowledgement) are both enabled.
+const List<String> kSimDialogueTexts = [
+  'VESSEL TO COAST GUARD, REQUEST ASSISTANCE',
+  'COAST GUARD RECEIVES, STATE YOUR NATURE OF DISTRESS',
+  'ENGINE FAILURE, DRIFTING WITHOUT POWER',
+  'RECEIVED, TUG DISPATCHED, ETA 30 MINUTES',
+  'THANK YOU, STANDING BY ON CHANNEL 16',
+  'TUG ON SCENE, PREPARE FOR TOWING',
+];
 
 /// Realistic safety texts cycled by the safety broadcast / addressed boats.
 const List<String> kSimSafetyTexts = [
@@ -443,10 +466,10 @@ enum SimBoatKind { vessel, aircraft, baseStation, aton, safety, weather }
 
 /// Maps an AIS message type to the role that emits it.
 SimBoatKind simBoatKind(int emitType) => switch (emitType) {
-  4 || 11 || 22 || 23 => SimBoatKind.baseStation,
+  4 || 7 || 11 || 15 || 16 || 17 || 20 || 22 || 23 => SimBoatKind.baseStation,
   9 => SimBoatKind.aircraft,
   21 => SimBoatKind.aton,
-  12 || 14 => SimBoatKind.safety,
+  12 || 13 || 14 => SimBoatKind.safety,
   8 => SimBoatKind.weather,
   _ => SimBoatKind.vessel,
 };
@@ -573,6 +596,12 @@ int _vesselMmsi(SimFleetConfig config, int emitType, int i) {
 int _extraMmsi(SimFleetConfig config, int suffix, int index) =>
     _validMid(config.mmsiMid) * 1000000 + suffix + index;
 
+int _distressMmsi(SimFleetConfig config) => _extraMmsi(config, 700000, 1);
+int _binaryMmsi(SimFleetConfig config) => _extraMmsi(config, 500000, 0);
+int _inquiryMmsi(SimFleetConfig config) => _extraMmsi(config, 500000, 1);
+int _singleSlotMmsi(SimFleetConfig config) => _extraMmsi(config, 500000, 2);
+int _multiSlotMmsi(SimFleetConfig config) => _extraMmsi(config, 500000, 3);
+
 /// Speed range per ship type, used when [SimFleetConfig.speedByType] is on.
 (double, double) _speedForType(int vesselType) => switch (vesselType) {
   70 => (10, 18),
@@ -643,6 +672,11 @@ class SimFleetConfig {
   /// Safety broadcast / addressed texts (falls back to [kSimSafetyTexts]).
   List<String> safetyTexts;
 
+  /// Free-text lines exchanged as addressed safety messages (12) and
+  /// acknowledgements (13) when both types are enabled (falls back to
+  /// [kSimDialogueTexts]).
+  List<String> dialogueTexts;
+
   /// Destination pool used with realistic names (falls back to
   /// [kSimDestinations]).
   List<String> destinations;
@@ -708,6 +742,7 @@ class SimFleetConfig {
     this.realisticMmsi = false,
     this.namePrefix = 'SIM',
     List<String>? safetyTexts,
+    List<String>? dialogueTexts,
     List<String>? destinations,
     this.zoneShape = SimZoneShape.circle,
     this.transitPercent = 0,
@@ -723,6 +758,7 @@ class SimFleetConfig {
   }) : messageTypes = messageTypes ?? {1, 5},
        vesselTypes = vesselTypes ?? {70, 80, 30, 36, 60, 52, 40, 90},
        safetyTexts = safetyTexts ?? List.of(kSimSafetyTexts),
+       dialogueTexts = dialogueTexts ?? List.of(kSimDialogueTexts),
        destinations = destinations ?? List.of(kSimDestinations);
 
   SimFleetConfig copyWith({
@@ -749,6 +785,7 @@ class SimFleetConfig {
     bool? realisticMmsi,
     String? namePrefix,
     List<String>? safetyTexts,
+    List<String>? dialogueTexts,
     List<String>? destinations,
     SimZoneShape? zoneShape,
     int? transitPercent,
@@ -785,6 +822,7 @@ class SimFleetConfig {
     realisticMmsi: realisticMmsi ?? this.realisticMmsi,
     namePrefix: namePrefix ?? this.namePrefix,
     safetyTexts: safetyTexts ?? List.of(this.safetyTexts),
+    dialogueTexts: dialogueTexts ?? List.of(this.dialogueTexts),
     destinations: destinations ?? List.of(this.destinations),
     zoneShape: zoneShape ?? this.zoneShape,
     transitPercent: transitPercent ?? this.transitPercent,
@@ -823,6 +861,7 @@ class SimFleetConfig {
     'realisticMmsi': realisticMmsi,
     'namePrefix': namePrefix,
     'safetyTexts': safetyTexts,
+    'dialogueTexts': dialogueTexts,
     'destinations': destinations,
     'zoneShape': zoneShape.name,
     'transitPercent': transitPercent,
@@ -866,6 +905,9 @@ class SimFleetConfig {
     realisticMmsi: json['realisticMmsi'] as bool? ?? false,
     namePrefix: json['namePrefix'] as String? ?? 'SIM',
     safetyTexts: ((json['safetyTexts'] as List?) ?? kSimSafetyTexts)
+        .map((e) => e as String)
+        .toList(),
+    dialogueTexts: ((json['dialogueTexts'] as List?) ?? kSimDialogueTexts)
         .map((e) => e as String)
         .toList(),
     destinations: ((json['destinations'] as List?) ?? kSimDestinations)
@@ -934,6 +976,9 @@ class SimBoat {
 
   /// Current rate of turn (AIS signed value) reported in type 1/2/3 messages.
   int rot;
+
+  /// Sequence number of the last binary addressed message (for its ack).
+  int lastSequenceNumber = 0;
 
   double _drift = 0;
 
@@ -1081,6 +1126,7 @@ class SimBoat {
         navigationStatus: navigationStatus,
         positionAccuracy: accuracy,
         rot: rot,
+        type: emitType,
       ),
       18 => encodeClassBPosition(
         mmsi: mmsi,
@@ -1152,8 +1198,36 @@ class SimBoat {
         fid: 11,
         data: _weatherBytes(_emissionCounter),
       ),
+      6 => _binaryAddressed(config),
+      10 => encodeUtcDateInquiry(
+        mmsi: mmsi,
+        destinationMmsi: _baseMmsi(config),
+      ),
+      25 => encodeSingleSlotBinary(
+        mmsi: mmsi,
+        data: _weatherBytes(_emissionCounter),
+        applicationId: (1, 11),
+      ),
+      26 => encodeMultipleSlotBinary(
+        mmsi: mmsi,
+        data: _weatherBytes(_emissionCounter + 1),
+        destinationMmsi: _baseMmsi(config),
+        applicationId: (1, 11),
+      ),
       _ => null,
     };
+  }
+
+  String _binaryAddressed(SimFleetConfig config) {
+    lastSequenceNumber = _emissionCounter % 4;
+    return encodeBinaryAddressed(
+      mmsi: mmsi,
+      destinationMmsi: _baseMmsi(config),
+      sequenceNumber: lastSequenceNumber,
+      dac: 1,
+      fid: 11,
+      data: _weatherBytes(_emissionCounter),
+    );
   }
 
   /// Synthetic IMO weather report payload (DAC 1, FID 11) that varies per
@@ -1164,12 +1238,18 @@ class SimBoat {
   }
 
   /// Extra network messages broadcast by a fixed base station (UTC/date
-  /// response, channel management, group assignment) on a tick cadence.
-  List<String> baseStationExtras(SimFleetConfig config, int tick) {
+  /// response, channel management, group assignment, assignments, DGNSS and
+  /// data link management) on a tick cadence.
+  List<String> baseStationExtras(
+    SimFleetConfig config,
+    int tick, {
+    int targetMmsi = 0,
+  }) {
     if (!fixed || emitType != 4) return const [];
+    final types = config.messageTypes;
     final now = DateTime.now();
     final out = <String>[];
-    if (config.messageTypes.contains(11) && tick % 5 == 0) {
+    if (types.contains(11) && tick % 5 == 0) {
       out.add(
         encodeUtcDateResponse(
           mmsi: mmsi,
@@ -1208,6 +1288,55 @@ class SimBoat {
           neLongitude: config.centerLon + neLon,
           swLatitude: config.centerLat - neLat,
           swLongitude: config.centerLon - neLon,
+        ),
+      );
+    }
+    if (types.contains(16) && targetMmsi != 0 && tick % 9 == 0) {
+      out.add(
+        encodeAssignmentMode(
+          mmsi: mmsi,
+          mmsi1: targetMmsi,
+          offset1: 0,
+          increment1: 225,
+        ),
+      );
+    }
+    if (types.contains(17) && tick % 8 == 0) {
+      out.add(
+        encodeDgnssBroadcast(
+          mmsi: mmsi,
+          latitude: lat,
+          longitude: lon,
+          data: _weatherBytes(tick % 31),
+        ),
+      );
+    }
+    if (types.contains(20) && tick % 10 == 0) {
+      out.add(
+        encodeDataLinkManagement(
+          mmsi: mmsi,
+          offset1: 0,
+          number1: 1,
+          timeout1: 7,
+          increment1: 225,
+        ),
+      );
+    }
+    if (types.contains(7) && !types.contains(6) && tick % 6 == 0) {
+      out.add(
+        encodeBinaryAcknowledge(
+          mmsi: mmsi,
+          destinationMmsis: [_binaryMmsi(config)],
+          sequenceNumbers: const [0],
+        ),
+      );
+    }
+    if (types.contains(13) && !types.contains(12) && tick % 5 == 0) {
+      out.add(
+        encodeSafetyAck(
+          mmsi: mmsi,
+          destinationMmsis: [_distressMmsi(config)],
+          sequenceNumbers: const [0],
         ),
       );
     }
@@ -1256,8 +1385,13 @@ class SimBoat {
 class SimFleet {
   final List<SimBoat> boats = [];
 
+  /// Replies scheduled for a later tick (acknowledgements, UTC responses,
+  /// interrogated static reports).
+  final List<({int dueTick, List<String> sentences})> _pendingReplies = [];
+
   void generate(SimFleetConfig config, {int? seed}) {
     boats.clear();
+    _pendingReplies.clear();
     final random = math.Random(seed ?? config.seed);
     final posTypes = config.enabledPositionTypes;
     final classAPosTypes = posTypes
@@ -1350,7 +1484,18 @@ class SimFleet {
       );
     }
 
-    if (config.messageTypes.intersection(const {4, 11, 22, 23}).isNotEmpty) {
+    if (config.messageTypes.intersection(const {
+      4,
+      7,
+      11,
+      13,
+      15,
+      16,
+      17,
+      20,
+      22,
+      23,
+    }).isNotEmpty) {
       for (var i = 0; i < config.baseStationCount; i++) {
         boats.add(
           SimBoat(
@@ -1425,6 +1570,58 @@ class SimFleet {
         ),
       );
     }
+    if (config.messageTypes.contains(6)) {
+      boats.add(
+        _extraBoat(
+          config,
+          random,
+          index: nextIndex++,
+          mmsi: _binaryMmsi(config),
+          name: 'SIM BINARY',
+          emitType: 6,
+          reportEvery: 6,
+        ),
+      );
+    }
+    if (config.messageTypes.contains(10)) {
+      boats.add(
+        _extraBoat(
+          config,
+          random,
+          index: nextIndex++,
+          mmsi: _inquiryMmsi(config),
+          name: 'SIM INQUIRY',
+          emitType: 10,
+          reportEvery: 7,
+        ),
+      );
+    }
+    if (config.messageTypes.contains(25)) {
+      boats.add(
+        _extraBoat(
+          config,
+          random,
+          index: nextIndex++,
+          mmsi: _singleSlotMmsi(config),
+          name: 'SIM BINARY 25',
+          emitType: 25,
+          reportEvery: 8,
+        ),
+      );
+    }
+    if (config.messageTypes.contains(26)) {
+      boats.add(
+        _extraBoat(
+          config,
+          random,
+          index: nextIndex++,
+          mmsi: _multiSlotMmsi(config),
+          name: 'SIM BINARY 26',
+          emitType: 26,
+          reportEvery: 9,
+        ),
+      );
+    }
   }
 
   /// Picks a position emit type, weighting Class A vs Class B by
@@ -1438,15 +1635,20 @@ class SimFleet {
     math.Random random,
   ) {
     if (classA.isNotEmpty && classB.isNotEmpty) {
-      final pool = random.nextInt(100) < config.classBPercent.clamp(0, 100)
-          ? classB
-          : classA;
+      final share = config.classBPercent.clamp(0, 100);
+      if (share > 0 && share < 100 && i < posTypes.length) {
+        // Guarantee every enabled position type is represented in the fleet
+        // before applying the Class A / Class B weight to extra vessels.
+        return posTypes[i];
+      }
+      final pool = random.nextInt(100) < share ? classB : classA;
       return pool[i % pool.length];
     }
     return posTypes.isEmpty ? 1 : posTypes[i % posTypes.length];
   }
 
-  /// A slow moving emitter for non-position message types (safety, weather).
+  /// A slow moving emitter for non-position message types (safety, weather,
+  /// binary, inquiries).
   SimBoat _extraBoat(
     SimFleetConfig config,
     math.Random random, {
@@ -1454,6 +1656,7 @@ class SimFleet {
     required int mmsi,
     required String name,
     required int emitType,
+    int reportEvery = 1,
   }) {
     final (lat, lon) = _randomPoint(config, random);
     final sog = 1 + random.nextDouble() * 3;
@@ -1469,15 +1672,30 @@ class SimFleet {
       cog: cog,
       heading: cog,
       emitType: emitType,
+      reportEvery: reportEvery,
       callSign: 'SIM${index.toString().padLeft(3, '0')}',
     );
   }
 
   /// Advances every vessel and returns the NMEA sentences to emit for this
-  /// tick (position reports + periodic static data + base station extras).
+  /// tick (position reports + periodic static data + base station extras +
+  /// linked request/response traffic and the safety dialogue).
   List<String> advanceAndCollect(SimFleetConfig config, int tick) {
     final random = math.Random();
     final out = <String>[];
+    final types = config.messageTypes;
+    final dialogueActive = types.contains(12) && types.contains(13);
+    final now = DateTime.now();
+    final vessels = boats.where((b) => !b.fixed).toList();
+    final targetMmsi = vessels.isEmpty ? 0 : vessels.first.mmsi;
+    final baseMmsi = _baseMmsi(config);
+
+    final due = _pendingReplies.where((p) => p.dueTick <= tick).toList();
+    _pendingReplies.removeWhere((p) => p.dueTick <= tick);
+    for (final reply in due) {
+      out.addAll(reply.sentences);
+    }
+
     for (final b in boats) {
       b.update(
         dt: config.emitIntervalSec.toDouble(),
@@ -1485,10 +1703,66 @@ class SimFleet {
         random: random,
       );
       if ((tick + b.index) % b.reportEvery == 0) {
-        final pos = b.positionSentence(config);
-        if (pos != null) out.add(pos);
+        final pos = dialogueActive && b.emitType == 12
+            ? null
+            : b.positionSentence(config);
+        if (pos != null) {
+          out.add(pos);
+          if (b.emitType == 6 && types.contains(7)) {
+            _pendingReplies.add((
+              dueTick: tick + 1,
+              sentences: [
+                encodeBinaryAcknowledge(
+                  mmsi: baseMmsi,
+                  destinationMmsis: [b.mmsi],
+                  sequenceNumbers: [b.lastSequenceNumber],
+                ),
+              ],
+            ));
+          }
+          if (b.emitType == 10 && types.contains(11)) {
+            _pendingReplies.add((
+              dueTick: tick + 1,
+              sentences: [
+                encodeUtcDateResponse(
+                  mmsi: baseMmsi,
+                  year: now.year,
+                  month: now.month,
+                  day: now.day,
+                  hour: now.hour,
+                  minute: now.minute,
+                  second: now.second,
+                  latitude: config.centerLat,
+                  longitude: config.centerLon,
+                ),
+              ],
+            ));
+          }
+        }
       }
-      out.addAll(b.baseStationExtras(config, tick));
+      out.addAll(b.baseStationExtras(config, tick, targetMmsi: targetMmsi));
+      if (b.fixed && b.emitType == 4 && types.contains(15) && tick % 13 == 0) {
+        final target = _interrogationTarget();
+        if (target != null) {
+          final isClassB = target.emitType == 18 || target.emitType == 19;
+          final queryType = isClassB ? 24 : 5;
+          out.add(
+            encodeInterrogation(
+              mmsi: b.mmsi,
+              mmsi1: target.mmsi,
+              type1_1: queryType,
+            ),
+          );
+          if (types.contains(queryType)) {
+            _pendingReplies.add((
+              dueTick: tick + 1,
+              sentences: queryType == 24
+                  ? target.classBStaticSentences()
+                  : [target.staticSentence()],
+            ));
+          }
+        }
+      }
       if (!b.fixed && SimFleetConfig.positionTypes.contains(b.emitType)) {
         final isClassB = b.emitType == 18 || b.emitType == 19;
         final emitStatic = isClassB
@@ -1503,6 +1777,9 @@ class SimFleet {
           }
         }
       }
+    }
+    if (dialogueActive) {
+      out.addAll(_dialogueSentences(config, tick));
     }
     var result = out;
     if (config.nmeaTalker != 'AI' || config.nmea4Tags) {
@@ -1521,6 +1798,49 @@ class SimFleet {
       return _injectErrors(result, config.errorRate, random);
     }
     return result;
+  }
+
+  /// First vessel able to answer an interrogation with a static report.
+  SimBoat? _interrogationTarget() {
+    for (final b in boats) {
+      if (!b.fixed && const {1, 2, 3, 18, 19}.contains(b.emitType)) return b;
+    }
+    for (final b in boats) {
+      if (!b.fixed) return b;
+    }
+    return null;
+  }
+
+  /// One line of the free-text exchange per tick: a station sends an addressed
+  /// safety message (12) and the other station acknowledges it (13), then the
+  /// roles swap for the next line.
+  List<String> _dialogueSentences(SimFleetConfig config, int tick) {
+    final lines = config.dialogueTexts.isEmpty
+        ? kSimDialogueTexts
+        : config.dialogueTexts;
+    final step = (tick - 1) % (lines.length * 2);
+    final lineIndex = step ~/ 2;
+    final fromDistress = lineIndex.isEven;
+    final distress = _distressMmsi(config);
+    final base = _baseMmsi(config);
+    final sender = fromDistress ? distress : base;
+    final receiver = fromDistress ? base : distress;
+    if (step.isOdd) {
+      return [
+        encodeSafetyAck(
+          mmsi: receiver,
+          destinationMmsis: [sender],
+          sequenceNumbers: const [0],
+        ),
+      ];
+    }
+    return [
+      encodeAddressedSafety(
+        mmsi: sender,
+        destinationMmsi: receiver,
+        text: lines[lineIndex],
+      ),
+    ];
   }
 
   /// Corrupts the checksum of, or duplicates, a random share of sentences to

@@ -119,6 +119,7 @@ void main() {
       realisticMmsi: true,
       namePrefix: 'KIK',
       safetyTexts: const ['TEST WARNING'],
+      dialogueTexts: const ['VESSEL TO COAST GUARD', 'REQUEST ASSISTANCE'],
       destinations: const ['BREST'],
       zoneShape: SimZoneShape.rectangle,
       transitPercent: 30,
@@ -153,6 +154,7 @@ void main() {
     expect(c2.realisticMmsi, isTrue);
     expect(c2.namePrefix, 'KIK');
     expect(c2.safetyTexts, ['TEST WARNING']);
+    expect(c2.dialogueTexts, ['VESSEL TO COAST GUARD', 'REQUEST ASSISTANCE']);
     expect(c2.destinations, ['BREST']);
     expect(c2.zoneShape, SimZoneShape.rectangle);
     expect(c2.transitPercent, 30);
@@ -170,17 +172,275 @@ void main() {
   test('simBoatKind maps message types to roles', () {
     expect(simBoatKind(1), SimBoatKind.vessel);
     expect(simBoatKind(2), SimBoatKind.vessel);
+    expect(simBoatKind(3), SimBoatKind.vessel);
+    expect(simBoatKind(6), SimBoatKind.vessel);
+    expect(simBoatKind(10), SimBoatKind.vessel);
     expect(simBoatKind(18), SimBoatKind.vessel);
+    expect(simBoatKind(25), SimBoatKind.vessel);
+    expect(simBoatKind(26), SimBoatKind.vessel);
     expect(simBoatKind(27), SimBoatKind.vessel);
     expect(simBoatKind(9), SimBoatKind.aircraft);
     expect(simBoatKind(4), SimBoatKind.baseStation);
+    expect(simBoatKind(7), SimBoatKind.baseStation);
     expect(simBoatKind(11), SimBoatKind.baseStation);
+    expect(simBoatKind(15), SimBoatKind.baseStation);
+    expect(simBoatKind(16), SimBoatKind.baseStation);
+    expect(simBoatKind(17), SimBoatKind.baseStation);
+    expect(simBoatKind(20), SimBoatKind.baseStation);
     expect(simBoatKind(22), SimBoatKind.baseStation);
     expect(simBoatKind(23), SimBoatKind.baseStation);
     expect(simBoatKind(21), SimBoatKind.aton);
     expect(simBoatKind(12), SimBoatKind.safety);
+    expect(simBoatKind(13), SimBoatKind.safety);
     expect(simBoatKind(14), SimBoatKind.safety);
     expect(simBoatKind(8), SimBoatKind.weather);
+  });
+
+  test('all 27 message types are emitted and decode cleanly', () {
+    final config = SimFleetConfig(
+      messageTypes: kSimMessageTypes.toSet(),
+      boatCount: 8,
+      seed: 11,
+    );
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final decoder = AisNmeaDecoder();
+    final seen = <int>{};
+    for (var tick = 1; tick <= 80; tick++) {
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) seen.add(message.messageType);
+        }
+      }
+    }
+    expect(seen, kSimMessageTypes.toSet());
+  });
+
+  test('types 2 and 3 are emitted as Class A position variants', () {
+    final config = SimFleetConfig(
+      messageTypes: {1, 2, 3},
+      boatCount: 6,
+      seed: 2,
+    );
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final decoder = AisNmeaDecoder();
+    final types = <int>{};
+    for (final sentence in fleet.advanceAndCollect(config, 1)) {
+      for (final line in nmeaLines(sentence)) {
+        final message = decoder.decode(line);
+        if (message is PositionMessage) types.add(message.messageType);
+      }
+    }
+    expect(types, {1, 2, 3});
+  });
+
+  test('safety dialogue alternates addressed texts and acknowledgements', () {
+    const lines = [
+      'VESSEL TO COAST GUARD',
+      'REQUEST ASSISTANCE, ENGINE FAILURE',
+      'DRIFTING WITHOUT POWER',
+      'TUG ON SCENE',
+    ];
+    final config = SimFleetConfig(messageTypes: {12, 13}, dialogueTexts: lines);
+    final fleet = SimFleet();
+    fleet.generate(config);
+    expect(fleet.boats.any((b) => b.fixed && b.emitType == 4), isTrue);
+
+    final decoder = AisNmeaDecoder();
+    final decoded = <AISMessage>[];
+    for (var tick = 1; tick <= 8; tick++) {
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) decoded.add(message);
+        }
+      }
+    }
+
+    final texts = decoded.whereType<AddressedSafetyRelatedMessage>().toList();
+    final acks = decoded.whereType<SafetyRelatedAcknowledgement>().toList();
+    expect(texts.map((m) => m.text).toList(), lines);
+    expect(acks, hasLength(lines.length));
+    expect(texts.first.mmsi, 247700001);
+    expect(texts.first.destinationMmsi, 247900000);
+    expect(acks.first.mmsi, 247900000);
+    expect(acks.first.mmsi1, 247700001);
+    expect(texts[1].mmsi, 247900000);
+    expect(texts[1].destinationMmsi, 247700001);
+    expect(acks[1].mmsi, 247700001);
+    expect(acks[1].mmsi1, 247900000);
+  });
+
+  test('standalone acknowledgements 7 and 13 stay decodable', () {
+    for (final type in [7, 13]) {
+      final config = SimFleetConfig(
+        messageTypes: {type},
+        boatCount: 2,
+        seed: 3,
+      );
+      final fleet = SimFleet();
+      fleet.generate(config);
+      final decoder = AisNmeaDecoder();
+      final seen = <int>{};
+      for (var tick = 1; tick <= 12; tick++) {
+        for (final sentence in fleet.advanceAndCollect(config, tick)) {
+          for (final line in nmeaLines(sentence)) {
+            final message = decoder.decode(line);
+            if (message != null) seen.add(message.messageType);
+          }
+        }
+      }
+      expect(seen, contains(type));
+    }
+  });
+
+  test('binary addressed message 6 is acknowledged by 7 on the next tick', () {
+    final config = SimFleetConfig(messageTypes: {6, 7}, boatCount: 2, seed: 4);
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final binary = fleet.boats.firstWhere((b) => b.emitType == 6);
+    final decoder = AisNmeaDecoder();
+    final byTick = <int, List<AISMessage>>{};
+    for (var tick = 1; tick <= 20; tick++) {
+      final messages = <AISMessage>[];
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) messages.add(message);
+        }
+      }
+      byTick[tick] = messages;
+    }
+
+    final firstTick = byTick.entries
+        .firstWhere(
+          (e) => e.value.whereType<BinaryAddressedMessage>().isNotEmpty,
+        )
+        .key;
+    final sent = byTick[firstTick]!.whereType<BinaryAddressedMessage>().single;
+    expect(sent.mmsi, binary.mmsi);
+    expect(sent.destinationMMSI, 247900000);
+    expect(sent.dac, 1);
+    expect(sent.fid, 11);
+    expect(sent.data, isNotEmpty);
+
+    final ack = byTick[firstTick + 1]!.whereType<BinaryAcknowledge>().single;
+    expect(ack.mmsi, 247900000);
+    expect(ack.mmsi1, binary.mmsi);
+    expect(ack.mmsiSeq1, sent.sequenceNumber);
+  });
+
+  test('UTC inquiry 10 is answered by 11 from the base station', () {
+    final config = SimFleetConfig(
+      messageTypes: {10, 11},
+      boatCount: 2,
+      seed: 5,
+    );
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final decoder = AisNmeaDecoder();
+    final byTick = <int, List<AISMessage>>{};
+    for (var tick = 1; tick <= 24; tick++) {
+      final messages = <AISMessage>[];
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) messages.add(message);
+        }
+      }
+      byTick[tick] = messages;
+    }
+
+    final firstTick = byTick.entries
+        .firstWhere((e) => e.value.whereType<UtcDateInquiry>().isNotEmpty)
+        .key;
+    final inquiry = byTick[firstTick]!.whereType<UtcDateInquiry>().single;
+    expect(inquiry.destinationMmsi, 247900000);
+    final responses = byTick[firstTick + 1]!.whereType<UtcDateResponse>();
+    expect(responses.any((r) => r.mmsi == 247900000), isTrue);
+  });
+
+  test('interrogation 15 asks a vessel for a static report it answers', () {
+    final config = SimFleetConfig(
+      messageTypes: {1, 5, 15},
+      boatCount: 4,
+      seed: 6,
+    );
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final target = fleet.boats.firstWhere((b) => !b.fixed);
+    final decoder = AisNmeaDecoder();
+    final byTick = <int, List<AISMessage>>{};
+    for (var tick = 1; tick <= 26; tick++) {
+      final messages = <AISMessage>[];
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) messages.add(message);
+        }
+      }
+      byTick[tick] = messages;
+    }
+
+    final firstTick = byTick.entries
+        .firstWhere((e) => e.value.whereType<InterrogationMessage>().isNotEmpty)
+        .key;
+    final interrogation = byTick[firstTick]!
+        .whereType<InterrogationMessage>()
+        .single;
+    expect(interrogation.mmsi, 247900000);
+    expect(interrogation.mmsi1, target.mmsi);
+    expect(interrogation.type1_1, 5);
+    final replies = byTick[firstTick + 1]!
+        .whereType<StaticAndVoyageRelatedData>();
+    expect(replies.any((r) => r.mmsi == target.mmsi), isTrue);
+  });
+
+  test('network and binary emitters produce plausible payloads', () {
+    final config = SimFleetConfig(
+      messageTypes: {16, 17, 20, 25, 26},
+      boatCount: 4,
+      seed: 7,
+    );
+    final fleet = SimFleet();
+    fleet.generate(config);
+    final decoder = AisNmeaDecoder();
+    final decoded = <AISMessage>[];
+    for (var tick = 1; tick <= 30; tick++) {
+      for (final sentence in fleet.advanceAndCollect(config, tick)) {
+        for (final line in nmeaLines(sentence)) {
+          final message = decoder.decode(line);
+          if (message != null) decoded.add(message);
+        }
+      }
+    }
+
+    final target = fleet.boats.firstWhere((b) => !b.fixed);
+    final assignment = decoded.whereType<AssignmentModeCommand>().first;
+    expect(assignment.mmsi, 247900000);
+    expect(assignment.mmsi1, target.mmsi);
+    expect(assignment.increment1, greaterThan(0));
+
+    final dgnss = decoded.whereType<DgnssBroadcastBinaryMessage>().first;
+    expect(dgnss.mmsi, 247900000);
+    expect(dgnss.data, isNotEmpty);
+
+    final dataLink = decoded.whereType<DataLinkManagementMessage>().first;
+    expect(dataLink.mmsi, 247900000);
+    expect(dataLink.number1, greaterThan(0));
+
+    final single = decoded.whereType<SingleSlotBinaryMessage>().first;
+    expect(single.data, isNotEmpty);
+    expect(single.dac, 1);
+    expect(single.fid, 11);
+
+    final multi = decoded.whereType<MultipleSlotBinaryMessage>().first;
+    expect(multi.data, isNotEmpty);
+    expect(multi.destinationMmsi, 247900000);
+    expect(multi.dac, 1);
+    expect(multi.fid, 11);
   });
 
   test('safety messages emit decodable broadcasts and addressed texts', () {

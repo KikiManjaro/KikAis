@@ -670,51 +670,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get simVesselOther => 'Другое';
 
   @override
-  String get simType1 => 'Отчёт о местоположении (1/2/3)';
-
-  @override
-  String get simType5 => 'Статические и рейсовые данные (5)';
-
-  @override
-  String get simType9 => 'SAR-самолёт (9)';
-
-  @override
-  String get simType18 => 'Местоположение класса B (18)';
-
-  @override
-  String get simType19 => 'Класс B расширенный (19)';
-
-  @override
-  String get simType27 => 'Дальний радиус (27)';
-
-  @override
-  String get simType4 => 'Базовая станция (4)';
-
-  @override
-  String get simType21 => 'Навигационное средство (21)';
-
-  @override
-  String get simType8 => 'Метеовещание (8)';
-
-  @override
-  String get simType11 => 'Ответ UTC/даты (11)';
-
-  @override
-  String get simType12 => 'Безопасность, адресованное (12)';
-
-  @override
-  String get simType14 => 'Безопасность, широковещательное (14)';
-
-  @override
-  String get simType22 => 'Управление каналом (22)';
-
-  @override
-  String get simType23 => 'Групповое назначение (23)';
-
-  @override
-  String get simType24 => 'Класс B статические (24)';
-
-  @override
   String get simTitle => 'Симуляция';
 
   @override
@@ -829,6 +784,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get simContentSection => 'Содержимое';
+
+  @override
+  String get simAllTypes => 'Все типы (27)';
+
+  @override
+  String get simDialogueTexts => 'Тексты диалога (по одному в строке)';
 
   @override
   String get simSafetyTexts => 'Тексты безопасности (по одному в строке)';

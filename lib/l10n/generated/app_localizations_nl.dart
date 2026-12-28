@@ -667,51 +667,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get simVesselOther => 'Overig';
 
   @override
-  String get simType1 => 'Positierapport (1/2/3)';
-
-  @override
-  String get simType5 => 'Statisch & reis (5)';
-
-  @override
-  String get simType9 => 'SAR-vliegtuig (9)';
-
-  @override
-  String get simType18 => 'Klasse B-positie (18)';
-
-  @override
-  String get simType19 => 'Klasse B uitgebreid (19)';
-
-  @override
-  String get simType27 => 'Lange afstand (27)';
-
-  @override
-  String get simType4 => 'Basisstation (4)';
-
-  @override
-  String get simType21 => 'Navigatiehulpmiddel (21)';
-
-  @override
-  String get simType8 => 'Weerbroadcast (8)';
-
-  @override
-  String get simType11 => 'UTC/datum-respons (11)';
-
-  @override
-  String get simType12 => 'Veiligheid geadresseerd (12)';
-
-  @override
-  String get simType14 => 'Veiligheidsbroadcast (14)';
-
-  @override
-  String get simType22 => 'Kanaalbeheer (22)';
-
-  @override
-  String get simType23 => 'Groepstoewijzing (23)';
-
-  @override
-  String get simType24 => 'Klasse B statisch (24)';
-
-  @override
   String get simTitle => 'Simulatie';
 
   @override
@@ -826,6 +781,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get simContentSection => 'Inhoud';
+
+  @override
+  String get simAllTypes => 'Alle typen (27)';
+
+  @override
+  String get simDialogueTexts => 'Dialoogteksten (één per regel)';
 
   @override
   String get simSafetyTexts => 'Veiligheidsteksten (één per regel)';

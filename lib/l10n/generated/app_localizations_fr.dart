@@ -668,51 +668,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get simVesselOther => 'Autre';
 
   @override
-  String get simType1 => 'Compte-rendu de position (1/2/3)';
-
-  @override
-  String get simType5 => 'Statiques et voyage (5)';
-
-  @override
-  String get simType9 => 'Aéronef SAR (9)';
-
-  @override
-  String get simType18 => 'Position Classe B (18)';
-
-  @override
-  String get simType19 => 'Classe B étendu (19)';
-
-  @override
-  String get simType27 => 'Longue portée (27)';
-
-  @override
-  String get simType4 => 'Station de base (4)';
-
-  @override
-  String get simType21 => 'Aide à la navigation (21)';
-
-  @override
-  String get simType8 => 'Diffusion météo (8)';
-
-  @override
-  String get simType11 => 'Réponse UTC/date (11)';
-
-  @override
-  String get simType12 => 'Sécurité adressée (12)';
-
-  @override
-  String get simType14 => 'Diffusion de sécurité (14)';
-
-  @override
-  String get simType22 => 'Gestion des canaux (22)';
-
-  @override
-  String get simType23 => 'Assignation de groupe (23)';
-
-  @override
-  String get simType24 => 'Statiques Classe B (24)';
-
-  @override
   String get simTitle => 'Simulation';
 
   @override
@@ -828,6 +783,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get simContentSection => 'Contenu';
+
+  @override
+  String get simAllTypes => 'Tous les types (27)';
+
+  @override
+  String get simDialogueTexts => 'Textes de dialogue (un par ligne)';
 
   @override
   String get simSafetyTexts => 'Textes de sécurité (un par ligne)';

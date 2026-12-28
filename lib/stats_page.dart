@@ -6,47 +6,12 @@ import 'package:provider/provider.dart';
 import 'app_settings.dart';
 import 'boatmanager.dart';
 import 'feed_def.dart';
-import 'l10n/generated/app_localizations.dart';
+import 'labels.dart';
 import 'l10n_ext.dart';
 import 'onboarding/onboarding_tour.dart';
 import 'message_stats.dart';
 import 'themes.dart';
 import 'widgets.dart';
-
-/// Localized name of an AIS message type (ITU-R M.1371, types 1-27).
-String messageTypeLabel(int type, AppLocalizations l10n) {
-  final label = switch (type) {
-    1 => l10n.msgType1,
-    2 => l10n.msgType2,
-    3 => l10n.msgType3,
-    4 => l10n.msgType4,
-    5 => l10n.msgType5,
-    6 => l10n.msgType6,
-    7 => l10n.msgType7,
-    8 => l10n.msgType8,
-    9 => l10n.msgType9,
-    10 => l10n.msgType10,
-    11 => l10n.msgType11,
-    12 => l10n.msgType12,
-    13 => l10n.msgType13,
-    14 => l10n.msgType14,
-    15 => l10n.msgType15,
-    16 => l10n.msgType16,
-    17 => l10n.msgType17,
-    18 => l10n.msgType18,
-    19 => l10n.msgType19,
-    20 => l10n.msgType20,
-    21 => l10n.msgType21,
-    22 => l10n.msgType22,
-    23 => l10n.msgType23,
-    24 => l10n.msgType24,
-    25 => l10n.msgType25,
-    26 => l10n.msgType26,
-    27 => l10n.msgType27,
-    _ => null,
-  };
-  return label ?? l10n.statsTypeFallback(type);
-}
 
 class StatsPage extends StatefulWidget {
   const StatsPage({super.key});

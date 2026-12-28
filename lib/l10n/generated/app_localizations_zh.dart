@@ -649,51 +649,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get simVesselOther => '其他';
 
   @override
-  String get simType1 => '位置报告（1/2/3）';
-
-  @override
-  String get simType5 => '静态与航次（5）';
-
-  @override
-  String get simType9 => '搜救飞机（9）';
-
-  @override
-  String get simType18 => 'B 类位置（18）';
-
-  @override
-  String get simType19 => 'B 类扩展（19）';
-
-  @override
-  String get simType27 => '远距离（27）';
-
-  @override
-  String get simType4 => '基站（4）';
-
-  @override
-  String get simType21 => '助航设施（21）';
-
-  @override
-  String get simType8 => '气象广播（8）';
-
-  @override
-  String get simType11 => 'UTC/日期应答（11）';
-
-  @override
-  String get simType12 => '安全定向（12）';
-
-  @override
-  String get simType14 => '安全广播（14）';
-
-  @override
-  String get simType22 => '信道管理（22）';
-
-  @override
-  String get simType23 => '组指派（23）';
-
-  @override
-  String get simType24 => 'B 类静态（24）';
-
-  @override
   String get simTitle => '仿真';
 
   @override
@@ -806,6 +761,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get simContentSection => '内容';
+
+  @override
+  String get simAllTypes => '全部类型（27）';
+
+  @override
+  String get simDialogueTexts => '对话文本（每行一条）';
 
   @override
   String get simSafetyTexts => '安全文本（每行一条）';

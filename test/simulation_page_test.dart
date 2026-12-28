@@ -185,6 +185,67 @@ void main() {
     stats.dispose();
   });
 
+  testWidgets('All types button selects all 27 message types', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final stats = MessageStats();
+    final boatManager = BoatManager(stats: stats);
+    final settings = AppSettings();
+    final sim = SimulatorService(config: settings.simConfig);
+
+    await tester.pumpWidget(_app(sim, settings, boatManager));
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('All types (27)'));
+    await tester.tap(find.text('All types (27)'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Apply fleet'));
+    await tester.tap(find.text('Apply fleet'));
+    await tester.pump();
+
+    expect(kSimMessageTypes, hasLength(27));
+    expect(sim.config.messageTypes, kSimMessageTypes.toSet());
+    expect(settings.simConfig.messageTypes, hasLength(27));
+
+    sim.dispose();
+    boatManager.dispose();
+    stats.dispose();
+  });
+
+  testWidgets('dialogue texts keep commas and one line per message', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final stats = MessageStats();
+    final boatManager = BoatManager(stats: stats);
+    final settings = AppSettings();
+    final sim = SimulatorService(config: settings.simConfig);
+
+    await tester.pumpWidget(_app(sim, settings, boatManager));
+    await tester.pump();
+
+    const input =
+        'COAST GUARD RECEIVES, STATE YOUR POSITION\nREQUEST ASSISTANCE';
+    await tester.ensureVisible(
+      find.widgetWithText(TextField, 'Dialogue texts (one per line)'),
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Dialogue texts (one per line)'),
+      input,
+    );
+    await tester.ensureVisible(find.text('Apply fleet'));
+    await tester.tap(find.text('Apply fleet'));
+    await tester.pump();
+
+    expect(sim.config.dialogueTexts, [
+      'COAST GUARD RECEIVES, STATE YOUR POSITION',
+      'REQUEST ASSISTANCE',
+    ]);
+
+    sim.dispose();
+    boatManager.dispose();
+    stats.dispose();
+  });
+
   testWidgets('a very large fleet renders without building every row', (
     tester,
   ) async {

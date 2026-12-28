@@ -657,51 +657,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get simVesselOther => 'その他';
 
   @override
-  String get simType1 => '位置レポート（1/2/3）';
-
-  @override
-  String get simType5 => '静的 & 航海（5）';
-
-  @override
-  String get simType9 => 'SAR 航空機（9）';
-
-  @override
-  String get simType18 => 'クラス B 位置（18）';
-
-  @override
-  String get simType19 => 'クラス B 拡張（19）';
-
-  @override
-  String get simType27 => '長距離（27）';
-
-  @override
-  String get simType4 => '基地局（4）';
-
-  @override
-  String get simType21 => '航路標識（21）';
-
-  @override
-  String get simType8 => '気象ブロードキャスト（8）';
-
-  @override
-  String get simType11 => 'UTC/日付応答（11）';
-
-  @override
-  String get simType12 => '安全宛先指定（12）';
-
-  @override
-  String get simType14 => '安全ブロードキャスト（14）';
-
-  @override
-  String get simType22 => 'チャンネル管理（22）';
-
-  @override
-  String get simType23 => 'グループ割当（23）';
-
-  @override
-  String get simType24 => 'クラス B 静的（24）';
-
-  @override
   String get simTitle => 'シミュレーション';
 
   @override
@@ -815,6 +770,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get simContentSection => 'コンテンツ';
+
+  @override
+  String get simAllTypes => '全タイプ（27）';
+
+  @override
+  String get simDialogueTexts => '会話テキスト（1行に1つ）';
 
   @override
   String get simSafetyTexts => '安全テキスト（1 行に 1 つ）';
