@@ -4,6 +4,29 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-28
+
+### Added
+- The simulator emits all 27 AIS message types, with a checkbox per type and an "All types (27)" button
+- Real Class A position variants for message types 2 and 3
+- Linked exchanges: binary message 6 answered by acknowledgement 7, UTC inquiry 10 answered by 11, interrogation 15 answered with the static report 5 (or 24 for Class B), and base station messages 4, 16, 17, 20, 22 and 23 on their own cadences
+- Editable free-text dialogue between addressed safety messages 12 and their acknowledgements 13 ("Dialogue texts" field)
+- Message type labels shared between the Simulation and Statistics tabs
+
+## [2.9.5] - 2026-12-26
+
+### Changed
+- Upgraded to Flutter 3.50.4 and migrated Material imports to the official `material_ui` package
+- CI pinned to Flutter 3.50.4, now collects line coverage and prints a summary
+- Added loopback integration tests (TCP/UDP pipeline, multi-fragment decoding, file replay, 2000-frame burst, settings restore) and a reliable test runner script
+
+### Fixed
+- TCP destinations no longer drop frames during bursts (concurrent `flush()` calls on a socket are removed)
+- Corrupted preferences no longer crash startup; invalid saved targets/feeds are ignored and unknown protocols fall back to outbound UDP instead of opening a listening port
+- Removed feeds no longer reappear in feed status; `ForwarderService.start()` is idempotent and logging callback errors are isolated
+- File and serial feeds handle frame-callback failures and oversized lines safely; simulation ticks no longer overlap and overlapping generations are serialized
+- NMEA sentences with impossible fragment counts or fill-bit values are rejected
+
 ## [2.9.4] - 2026-12-20
 
 ### Added
