@@ -1812,6 +1812,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'ターゲット $name が切断されました。5 秒後に再接続します...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'ターゲット $name は再びフレームを受け取れます。';
+  }
+
+  @override
   String get logStopping => 'フォワーダーを停止しています...';
 
   @override

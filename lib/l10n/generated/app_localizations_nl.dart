@@ -1826,6 +1826,16 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'Doel $name verbroken. Opnieuw verbinden over 5 s...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'Doel $name accepteert weer frames.';
+  }
+
+  @override
   String get logStopping => 'Doorstuurder stoppen...';
 
   @override

@@ -586,6 +586,8 @@
 
   "logTargetConnected": "Cible {name} connectée ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Échec de la connexion à la cible {name} : {error}",
+  "logTargetDisconnected": "Cible {name} déconnectée. Reconnexion dans 5 s...",
+  "logSendRecovered": "La cible {name} accepte à nouveau les trames.",
   "logStopping": "Arrêt du forwarder...",
   "logStopped": "Forwarder arrêté.",
   "logFeedAdded": "Flux ajouté : {name} ({host}:{port})",

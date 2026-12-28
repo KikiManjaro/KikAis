@@ -586,6 +586,8 @@
 
   "logTargetConnected": "Назначение {name} подключено ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Не удалось подключить назначение {name}: {error}",
+  "logTargetDisconnected": "Назначение {name} отключено. Повторное подключение через 5 с...",
+  "logSendRecovered": "Назначение {name} снова принимает кадры.",
   "logStopping": "Остановка пересыльщика...",
   "logStopped": "Пересыльщик остановлен.",
   "logFeedAdded": "Поток добавлен: {name} ({host}:{port})",

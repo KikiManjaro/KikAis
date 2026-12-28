@@ -72,6 +72,7 @@ String logMessageText(AppLocalizations l10n, LogMessage m) => switch (m.key) {
     _s(m.args['error']),
     _s(m.args['name']),
   ),
+  'targetDisconnected' => l10n.logTargetDisconnected(_s(m.args['name'])),
   'stopping' => l10n.logStopping,
   'stopped' => l10n.logStopped,
   'feedAdded' => l10n.logFeedAdded(
@@ -115,6 +116,7 @@ String logMessageText(AppLocalizations l10n, LogMessage m) => switch (m.key) {
     _s(m.args['port']),
   ),
   'sendError' => l10n.logSendError(_s(m.args['error']), _s(m.args['name'])),
+  'sendRecovered' => l10n.logSendRecovered(_s(m.args['name'])),
   'rtlSdrOpening' => l10n.logRtlSdrOpening(_s(m.args['device'])),
   'rtlSdrConnected' => l10n.logRtlSdrConnected(
     _s(m.args['channels']),

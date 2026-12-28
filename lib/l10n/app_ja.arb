@@ -586,6 +586,8 @@
 
   "logTargetConnected": "ターゲット {name} が接続されました（{protocol} {host}:{port}）。",
   "logTargetConnectFailed": "ターゲット {name} に接続できませんでした: {error}",
+  "logTargetDisconnected": "ターゲット {name} が切断されました。5 秒後に再接続します...",
+  "logSendRecovered": "ターゲット {name} は再びフレームを受け取れます。",
   "logStopping": "フォワーダーを停止しています...",
   "logStopped": "フォワーダーを停止しました。",
   "logFeedAdded": "フィードを追加しました: {name}（{host}:{port}）",

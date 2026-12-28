@@ -587,6 +587,8 @@
 
   "logTargetConnected": "Ziel {name} verbunden ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Verbindung zum Ziel {name} fehlgeschlagen: {error}",
+  "logTargetDisconnected": "Ziel {name} getrennt. Erneute Verbindung in 5 s...",
+  "logSendRecovered": "Ziel {name} akzeptiert wieder Frames.",
   "logStopping": "Forwarder wird beendet…",
   "logStopped": "Forwarder beendet.",
   "logFeedAdded": "Feed hinzugefügt: {name} ({host}:{port})",

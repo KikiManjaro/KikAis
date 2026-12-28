@@ -1829,6 +1829,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'Cible $name déconnectée. Reconnexion dans 5 s...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'La cible $name accepte à nouveau les trames.';
+  }
+
+  @override
   String get logStopping => 'Arrêt du forwarder...';
 
   @override

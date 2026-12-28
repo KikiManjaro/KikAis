@@ -1800,6 +1800,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return '目标 $name 已断开。5 秒后重新连接…';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return '目标 $name 已恢复接收帧。';
+  }
+
+  @override
   String get logStopping => '正在停止转发器…';
 
   @override

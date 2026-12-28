@@ -586,6 +586,8 @@
 
   "logTargetConnected": "目标 {name} 已连接（{protocol} {host}:{port}）。",
   "logTargetConnectFailed": "连接目标 {name} 失败：{error}",
+  "logTargetDisconnected": "目标 {name} 已断开。5 秒后重新连接…",
+  "logSendRecovered": "目标 {name} 已恢复接收帧。",
   "logStopping": "正在停止转发器…",
   "logStopped": "转发器已停止。",
   "logFeedAdded": "已添加数据源：{name}（{host}:{port}）",

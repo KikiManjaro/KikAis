@@ -586,6 +586,8 @@
 
   "logTargetConnected": "Target {name} connesso ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Impossibile connettere il target {name}: {error}",
+  "logTargetDisconnected": "Target {name} disconnesso. Riconnessione tra 5s...",
+  "logSendRecovered": "Il target {name} accetta di nuovo i frame.",
   "logStopping": "Arresto del forwarder...",
   "logStopped": "Forwarder arrestato.",
   "logFeedAdded": "Feed aggiunto: {name} ({host}:{port})",

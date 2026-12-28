@@ -3499,6 +3499,18 @@ abstract class AppLocalizations {
   /// **'Failed to connect target {name}: {error}'**
   String logTargetConnectFailed(Object error, Object name);
 
+  /// No description provided for @logTargetDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {name} disconnected. Reconnecting in 5s...'**
+  String logTargetDisconnected(Object name);
+
+  /// No description provided for @logSendRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {name} is accepting frames again.'**
+  String logSendRecovered(Object name);
+
   /// No description provided for @logStopping.
   ///
   /// In en, this message translates to:

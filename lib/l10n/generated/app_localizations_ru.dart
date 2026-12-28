@@ -1832,6 +1832,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'Назначение $name отключено. Повторное подключение через 5 с...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'Назначение $name снова принимает кадры.';
+  }
+
+  @override
   String get logStopping => 'Остановка пересыльщика...';
 
   @override

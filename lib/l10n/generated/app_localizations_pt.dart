@@ -1830,6 +1830,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'Destino $name desligado. A religar em 5s...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'O destino $name volta a aceitar tramas.';
+  }
+
+  @override
   String get logStopping => 'A parar o forwarder...';
 
   @override

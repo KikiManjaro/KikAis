@@ -54,6 +54,18 @@ class TargetConfig {
     allowedTypes: allowedTypes ?? this.allowedTypes,
   );
 
+  /// True when [other] points at the same transport endpoint. The name and id
+  /// are cosmetic: renaming a target must not tear down its connection.
+  bool configEquals(TargetConfig other) =>
+      protocol == other.protocol &&
+      host == other.host &&
+      port == other.port &&
+      enabled == other.enabled &&
+      sendFormat == other.sendFormat &&
+      tagSourceId == other.tagSourceId &&
+      allowedTypes.length == other.allowedTypes.length &&
+      allowedTypes.containsAll(other.allowedTypes);
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,

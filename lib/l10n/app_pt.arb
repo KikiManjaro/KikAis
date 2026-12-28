@@ -582,6 +582,8 @@
 
   "logTargetConnected": "Destino {name} ligado ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Falha ao ligar ao destino {name}: {error}",
+  "logTargetDisconnected": "Destino {name} desligado. A religar em 5s...",
+  "logSendRecovered": "O destino {name} volta a aceitar tramas.",
   "logStopping": "A parar o forwarder...",
   "logStopped": "Forwarder parado.",
   "logFeedAdded": "Fonte adicionada: {name} ({host}:{port})",

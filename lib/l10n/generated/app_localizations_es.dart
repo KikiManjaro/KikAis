@@ -1828,6 +1828,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String logTargetDisconnected(Object name) {
+    return 'Destino $name desconectado. Reconectando en 5 s...';
+  }
+
+  @override
+  String logSendRecovered(Object name) {
+    return 'El destino $name vuelve a aceptar tramas.';
+  }
+
+  @override
   String get logStopping => 'Deteniendo reenviador...';
 
   @override

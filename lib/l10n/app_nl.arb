@@ -586,6 +586,8 @@
 
   "logTargetConnected": "Doel {name} verbonden ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "Verbinden met doel {name} mislukt: {error}",
+  "logTargetDisconnected": "Doel {name} verbroken. Opnieuw verbinden over 5 s...",
+  "logSendRecovered": "Doel {name} accepteert weer frames.",
   "logStopping": "Doorstuurder stoppen...",
   "logStopped": "Doorstuurder gestopt.",
   "logFeedAdded": "Feed toegevoegd: {name} ({host}:{port})",

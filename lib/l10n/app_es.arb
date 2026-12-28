@@ -586,6 +586,8 @@
 
   "logTargetConnected": "Destino {name} conectado ({protocol} {host}:{port}).",
   "logTargetConnectFailed": "No se pudo conectar el destino {name}: {error}",
+  "logTargetDisconnected": "Destino {name} desconectado. Reconectando en 5 s...",
+  "logSendRecovered": "El destino {name} vuelve a aceptar tramas.",
   "logStopping": "Deteniendo reenviador...",
   "logStopped": "Reenviador detenido.",
   "logFeedAdded": "Fuente añadida: {name} ({host}:{port})",

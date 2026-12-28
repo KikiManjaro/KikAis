@@ -231,6 +231,7 @@ class ForwarderService {
   final Map<String, _FeedConnection> _feeds = {};
   final ValueNotifier<Map<String, FeedStatus>> feedStatuses = ValueNotifier({});
   final Map<String, _TargetConnection> _targets = {};
+  final Map<String, Future<void>> _targetLoops = {};
   final Map<String, FeedStatus> _pendingStatuses = {};
   final AisTypeTracker _typeTracker = AisTypeTracker();
   Timer? _statusUpdateTimer;
@@ -250,45 +251,30 @@ class ForwarderService {
   String importTagSourceId = 'KIKAIS';
 
   /// Stores the configured destinations and, while running, connects /
-  /// disconnects the corresponding transports.
+  /// disconnects the corresponding transports. Connections are attempted in
+  /// the background: a dead endpoint must not block this call, and the
+  /// reconnect loop keeps retrying until the forwarder stops.
   Future<void> setTargets(List<TargetConfig> list) async {
     configuredTargets = List.of(list);
     if (!_running) return;
 
     for (final id in List.of(_targets.keys)) {
+      final existing = _targets[id]!;
       final found = configuredTargets.where((c) => c.id == id).toList();
-      if (found.isEmpty || !found.first.enabled) {
-        await _targets.remove(id)?.disconnect();
+      if (found.isEmpty ||
+          !found.first.enabled ||
+          !existing.config.configEquals(found.first)) {
+        _targetLoops.remove(id);
+        unawaited(_targets.remove(id)?.disconnect());
       }
     }
     for (final t in configuredTargets) {
       if (t.enabled && !_targets.containsKey(t.id)) {
         final conn = _TargetConnection(t, onLog, _status);
         _targets[t.id] = conn;
-        try {
-          await conn.connect();
-          _status(
-            LogMessage(
-              'targetConnected',
-              {
-                'name': t.name,
-                'protocol': t.protocol,
-                'host': t.host,
-                'port': t.port,
-              },
-              'Target ${t.name} connected '
-                  '(${protocolLabel(t.protocol)} ${t.host}:${t.port}).',
-            ),
-          );
-        } catch (e) {
-          _status(
-            LogMessage('targetConnectFailed', {
-              'name': t.name,
-              'error': '$e',
-            }, 'Failed to connect target ${t.name}: $e'),
-          );
-          _targets.remove(t.id);
-        }
+        final loop = _connectTarget(conn);
+        _targetLoops[t.id] = loop;
+        unawaited(loop);
       }
     }
   }
@@ -315,6 +301,13 @@ class ForwarderService {
       await t.disconnect();
     }
     _targets.clear();
+    // Wait for the connect loops to settle: an in-flight Socket.connect must
+    // not outlive stop(), or it could complete against whatever listens on
+    // the port next.
+    for (final loop in _targetLoops.values) {
+      await loop;
+    }
+    _targetLoops.clear();
     _typeTracker.clear();
     _statusUpdateTimer?.cancel();
     _statusUpdateTimer = null;
@@ -471,6 +464,62 @@ class ForwarderService {
     }
   }
 
+  /// Connects [conn] and keeps it connected: when the transport drops (remote
+  /// closed the connection, a write failed, the socket errored) it is rebuilt
+  /// after [reconnectDelay]. The loop exits when the forwarder stops or the
+  /// target is removed.
+  Future<void> _connectTarget(_TargetConnection conn) async {
+    var firstAttempt = true;
+    while (!_stopping && !conn.isDisposed) {
+      final name = conn.config.name;
+      try {
+        await conn.connect();
+        if (_stopping || conn.isDisposed) break;
+        conn.resetSendError();
+        if (firstAttempt) {
+          _status(
+            LogMessage(
+              'targetConnected',
+              {
+                'name': name,
+                'protocol': conn.config.protocol,
+                'host': conn.config.host,
+                'port': conn.config.port,
+              },
+              'Target $name connected '
+                  '(${protocolLabel(conn.config.protocol)} '
+                  '${conn.config.host}:${conn.config.port}).',
+            ),
+          );
+        } else {
+          _status(
+            LogMessage('sendRecovered', {
+              'name': name,
+            }, 'Target $name is accepting frames again.'),
+          );
+        }
+        firstAttempt = false;
+        await conn.closed;
+        if (_stopping || conn.isDisposed) break;
+        _status(
+          LogMessage('targetDisconnected', {
+            'name': name,
+          }, 'Target $name disconnected. Reconnecting in 5s...'),
+        );
+        await Future<void>.delayed(reconnectDelay);
+      } catch (e) {
+        if (_stopping || conn.isDisposed) break;
+        _status(
+          LogMessage('targetConnectFailed', {
+            'name': name,
+            'error': '$e',
+          }, 'Failed to connect target $name: $e'),
+        );
+        await Future<void>.delayed(reconnectDelay);
+      }
+    }
+  }
+
   Future<void> _handleData(String feedName, String flag, String line) async {
     final sw = Stopwatch()..start();
     PerfProbe.pendingHandleData++;
@@ -531,6 +580,8 @@ class _TargetConnection {
   RawDatagramSocket? _udp;
   Socket? _tcp;
   ServerSocket? _server;
+  StreamSubscription<RawSocketEvent>? _udpSubscription;
+  StreamSubscription<Uint8List>? _tcpSubscription;
   final List<Socket> _clients = [];
   late final TargetSendQueue _sendQueue;
 
@@ -540,11 +591,22 @@ class _TargetConnection {
   final Map<String, _UdpPeer> _udpPeers = {};
   Timer? _peerPurge;
 
+  /// Resolved UDP destination, kept for the life of the connection so frames
+  /// never trigger a DNS lookup (which would throw per frame on a bad host).
+  InternetAddress? _udpTarget;
+  final Completer<void> _closedCompleter = Completer<void>();
+  bool _disposed = false;
+  bool _sendErrorReported = false;
+
+  Future<void> get closed => _closedCompleter.future;
+  bool get isDisposed => _disposed;
+
   _TargetConnection(this.config, this.onLog, this.onStatus) {
     _sendQueue = TargetSendQueue(writer: _write);
   }
 
   Future<void> connect() async {
+    _cleanupSockets();
     switch (config.protocol) {
       case ForwardProtocol.udpServer:
         _udp = await RawDatagramSocket.bind(
@@ -554,14 +616,10 @@ class _TargetConnection {
           // silently sharing the socket with another listener.
           reuseAddress: false,
         );
-        _udp!.listen(
+        if (_abandon()) return;
+        _udpSubscription = _udp!.listen(
           _onUdpEvent,
-          onError: (Object e) => onStatus(
-            LogMessage('sendError', {
-              'name': config.name,
-              'error': '$e',
-            }, 'Target ${config.name} UDP socket error: $e'),
-          ),
+          onError: (Object _) => _completeClosed(),
         );
         _peerPurge = Timer.periodic(
           const Duration(seconds: 30),
@@ -574,11 +632,25 @@ class _TargetConnection {
           }, 'Target ${config.name}: UDP listening on port ${config.port}'),
         );
       case ForwardProtocol.udpClient:
+        _udpTarget = await _resolveUdpTarget();
+        if (_abandon()) return;
         _udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+        if (_abandon()) return;
+        _udpSubscription = _udp!.listen(
+          (_) {},
+          onError: (Object _) => _completeClosed(),
+        );
       case ForwardProtocol.tcpClient:
         _tcp = await Socket.connect(config.host, config.port);
+        if (_abandon()) return;
+        _tcpSubscription = _tcp!.listen(
+          (_) {},
+          onDone: _onTcpClosed,
+          onError: (Object _) => _onTcpClosed(),
+        );
       case ForwardProtocol.tcpServer:
         _server = await ServerSocket.bind(InternetAddress.anyIPv4, config.port);
+        if (_abandon()) return;
         onStatus(
           LogMessage(
             'tcpListening',
@@ -611,15 +683,72 @@ class _TargetConnection {
                 }, 'Target ${config.name}: client disconnected'),
               );
             },
-            onError: (Object e) => onStatus(
-              LogMessage('tcpClientError', {
-                'name': config.name,
-                'error': '$e',
-              }, 'Target ${config.name}: client error $e'),
-            ),
+            onError: (Object e) {
+              _clients.remove(client);
+              onStatus(
+                LogMessage('tcpClientError', {
+                  'name': config.name,
+                  'error': '$e',
+                }, 'Target ${config.name}: client error $e'),
+              );
+            },
           );
         });
     }
+  }
+
+  /// Resolves the UDP destination once at connect time. Literals are used as
+  /// is; hostnames are looked up with a preference for IPv4, because a
+  /// loopback server is usually bound to 127.0.0.1 while `lookup` may return
+  /// ::1 first.
+  Future<InternetAddress> _resolveUdpTarget() async {
+    final literal = InternetAddress.tryParse(config.host);
+    if (literal != null) return literal;
+    final addresses = await InternetAddress.lookup(config.host);
+    if (addresses.isEmpty) {
+      throw SocketException('No address found for host ${config.host}');
+    }
+    for (final address in addresses) {
+      if (address.type == InternetAddressType.IPv4) return address;
+    }
+    return addresses.first;
+  }
+
+  /// [disconnect] won the race with a pending [connect]: drop the transport
+  /// we just created so no socket outlives the connection.
+  bool _abandon() {
+    if (!_disposed) return false;
+    _cleanupSockets();
+    return true;
+  }
+
+  void _onTcpClosed() {
+    final tcp = _tcp;
+    _tcp = null;
+    tcp?.destroy();
+    _completeClosed();
+  }
+
+  void _completeClosed() {
+    if (!_closedCompleter.isCompleted) {
+      _closedCompleter.complete();
+    }
+  }
+
+  void _cleanupSockets() {
+    _peerPurge?.cancel();
+    _peerPurge = null;
+    _udpSubscription?.cancel();
+    _udpSubscription = null;
+    _udp?.close();
+    _udp = null;
+    _tcpSubscription?.cancel();
+    _tcpSubscription = null;
+    _tcp?.destroy();
+    _tcp = null;
+    _server?.close();
+    _server = null;
+    _udpTarget = null;
   }
 
   /// Registers or refreshes the peer that just sent us a datagram.
@@ -694,7 +823,13 @@ class _TargetConnection {
             _udp?.send(line.codeUnits, peer.address, peer.port);
           }
         case ForwardProtocol.udpClient:
-          _udp?.send(line.codeUnits, InternetAddress(config.host), config.port);
+          // The address was resolved at connect time; a missing target means
+          // the connection is down and the reconnect loop already reported it.
+          final udp = _udp;
+          final target = _udpTarget;
+          if (udp != null && target != null) {
+            udp.send(line.codeUnits, target, config.port);
+          }
         case ForwardProtocol.tcpClient:
           // Never block the pipeline on a slow downstream; the socket event
           // loop buffers writes (see [_writeTcpLine]).
@@ -706,29 +841,41 @@ class _TargetConnection {
           }
       }
     } catch (e) {
-      onStatus(
-        LogMessage('sendError', {
-          'name': config.name,
-          'error': '$e',
-        }, 'Target ${config.name} send error: $e'),
-      );
+      _reportSendError(e);
     }
   }
 
+  /// Logs a send failure at most once per outage; [resetSendError] re-arms it
+  /// on the next successful connection so a dead target does not flood the log.
+  void _reportSendError(Object error) {
+    if (_disposed || _sendErrorReported) return;
+    _sendErrorReported = true;
+    onStatus(
+      LogMessage('sendError', {
+        'name': config.name,
+        'error': '$error',
+      }, 'Target ${config.name} send error: $error'),
+    );
+  }
+
+  void resetSendError() {
+    _sendErrorReported = false;
+  }
+
   Future<void> disconnect() async {
-    _peerPurge?.cancel();
-    _peerPurge = null;
-    _udpPeers.clear();
-    for (final c in _clients) {
-      c.destroy();
-    }
+    if (_disposed) return;
+    _disposed = true;
+    _cleanupSockets();
+    // Clear before destroying: destroy() fires each client's onDone
+    // synchronously and the handler removes from _clients, which would throw
+    // a concurrent modification if we iterated the list itself.
+    final clients = List<Socket>.of(_clients);
     _clients.clear();
-    _udp?.close();
-    _udp = null;
-    _tcp?.destroy();
-    _tcp = null;
-    _server?.close();
-    _server = null;
+    _udpPeers.clear();
+    for (final client in clients) {
+      client.destroy();
+    }
+    _completeClosed();
   }
 }
 

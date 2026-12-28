@@ -92,7 +92,11 @@ void main() {
     );
     final received = _collect(receiver);
 
-    final service = ForwarderService(onLog: (m, _, _) {});
+    final statuses = <LogMessage>[];
+    final service = ForwarderService(
+      onLog: (m, _, _) {},
+      onStatus: statuses.add,
+    );
     service.setTargets([
       TargetConfig(
         id: 't2',
@@ -103,6 +107,10 @@ void main() {
       ),
     ]);
     await service.start();
+    await _waitFor(
+      () => statuses.any((m) => m.key == 'targetConnected'),
+      reason: 'target never connected',
+    );
 
     await service.sendRaw(_frame);
     await _waitFor(() => received.isNotEmpty, reason: 'client sent nothing');
