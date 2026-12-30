@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'ais/ais_decoder.dart' show NmeaTagBlock;
+import 'ais/ais_decoder.dart' show NmeaTagBlock, computeNmeaChecksum;
 import 'forwarder_service.dart' show LogMessage;
 import 'labels.dart' show logMessageText;
 import 'l10n_ext.dart';
@@ -18,7 +18,8 @@ final Map<String, List<InlineSpan>> _spanCache = {};
 /// - TAG block `\s:...` : orange
 /// - sentence framing `!AIVDM,1,1,,A,` `,0*` : onSurfaceVariant
 /// - payload : teal
-/// - checksum `*CS` : amber
+/// - checksum `*CS` : green when it matches the XOR of the sentence body,
+///   red when it is wrong (the same rule applies to a tag block `c:` field)
 class NmeaLogText extends StatelessWidget {
   final LogEntry entry;
   final bool showProvider;
@@ -140,9 +141,12 @@ class NmeaLogText extends StatelessWidget {
         : Colors.orange.shade800;
     final framingColor = scheme.onSurfaceVariant;
     final payloadColor = isDark ? Colors.teal.shade300 : Colors.teal.shade700;
-    final checksumColor = isDark
-        ? Colors.amber.shade300
-        : Colors.amber.shade800;
+    final checksumValidColor = isDark
+        ? Colors.green.shade300
+        : Colors.green.shade700;
+    final checksumInvalidColor = isDark
+        ? Colors.red.shade300
+        : Colors.red.shade700;
 
     final spans = <InlineSpan>[];
 
@@ -207,7 +211,14 @@ class NmeaLogText extends StatelessWidget {
 
     if (tagBlock != null) {
       spans.addAll(
-        _tagSpans(tagBlock, tagColor, tagDelimColor, framingColor, isDark),
+        _tagSpans(
+          tagBlock,
+          tagColor,
+          tagDelimColor,
+          framingColor,
+          checksumValidColor,
+          checksumInvalidColor,
+        ),
       );
     }
 
@@ -217,15 +228,15 @@ class NmeaLogText extends StatelessWidget {
       return spans;
     }
 
-    // For log display we don't need full NMEA validation; the lightweight
-    // fallback split is enough and avoids per-row checksum computation.
+    // Validation is a single XOR pass over the cached span build, so the
+    // checksum can be colored green or red without re-parsing the sentence.
     spans.addAll(
       _fallbackSentenceSpans(
         sentenceRaw,
         framingColor,
         payloadColor,
-        checksumColor,
-        isDark,
+        checksumValidColor,
+        checksumInvalidColor,
       ),
     );
 
@@ -238,7 +249,8 @@ class NmeaLogText extends StatelessWidget {
     Color tagColor,
     Color delimColor,
     Color framingColor,
-    bool isDark,
+    Color checksumValidColor,
+    Color checksumInvalidColor,
   ) {
     final raw = tag.raw;
     final inner = raw.substring(1, raw.length - 1);
@@ -257,11 +269,14 @@ class NmeaLogText extends StatelessWidget {
         final k = pair.substring(0, colon + 1);
         final v = pair.substring(colon + 1);
         final isChecksum = k == 'c:';
+        final checksumColor = tag.checksumValid
+            ? checksumValidColor
+            : checksumInvalidColor;
         spans.add(
           TextSpan(
             text: k,
             style: TextStyle(
-              color: isChecksum ? Colors.amber.shade400 : tagColor,
+              color: isChecksum ? checksumColor : tagColor,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -269,7 +284,7 @@ class NmeaLogText extends StatelessWidget {
         spans.add(
           TextSpan(
             text: v,
-            style: TextStyle(color: tagColor),
+            style: TextStyle(color: isChecksum ? checksumColor : tagColor),
           ),
         );
       } else {
@@ -309,12 +324,20 @@ class NmeaLogText extends StatelessWidget {
     String sentenceRaw,
     Color framingColor,
     Color payloadColor,
-    Color checksumColor,
-    bool isDark,
+    Color checksumValidColor,
+    Color checksumInvalidColor,
   ) {
     final star = sentenceRaw.indexOf('*');
     final body = star >= 0 ? sentenceRaw.substring(0, star) : sentenceRaw;
     final checksum = star >= 0 ? sentenceRaw.substring(star) : '';
+    final xorBody = body.startsWith('!') || body.startsWith(r'$')
+        ? body.substring(1)
+        : body;
+    final computed = star >= 0 ? computeNmeaChecksum(xorBody) : '';
+    final checksumValid =
+        star >= 0 &&
+        checksum.length > 1 &&
+        computed == checksum.substring(1).toUpperCase();
     final spans = <InlineSpan>[];
     final commas = <int>[];
     for (var i = 0; i < body.length; i++) {
@@ -359,7 +382,10 @@ class NmeaLogText extends StatelessWidget {
       spans.add(
         TextSpan(
           text: checksum.substring(1),
-          style: TextStyle(color: checksumColor, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            color: checksumValid ? checksumValidColor : checksumInvalidColor,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       );
     }
