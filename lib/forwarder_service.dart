@@ -661,6 +661,10 @@ class _TargetConnection {
         );
         _server!.listen((client) {
           _clients.add(client);
+          // A write to a peer that just vanished completes `done` with a
+          // Broken pipe error; without a listener that becomes an unhandled
+          // zone error even though the read stream already has an onError.
+          client.done.then((_) {}, onError: (Object _) {});
           onStatus(
             LogMessage(
               'tcpClientConnected',
