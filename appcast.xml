@@ -5,11 +5,11 @@
     <description>Most recent updates to KikAis</description>
     <language>en</language>
     <item>
-      <title>Version 2.11.0</title>
-      <sparkle:version>2.11.0</sparkle:version>
-      <sparkle:shortVersionString>2.11.0</sparkle:shortVersionString>
-      <pubDate>Mon, 28 Dec 2026 14:26:53 GMT</pubDate>
-      <enclosure url="https://github.com/KikiManjaro/KikAis/releases/download/v2.11.0/kikais-setup-2.11.0.exe" length="19164797" type="application/octet-stream" />
+      <title>Version 2.12.0</title>
+      <sparkle:version>2.12.0</sparkle:version>
+      <sparkle:shortVersionString>2.12.0</sparkle:shortVersionString>
+      <pubDate>Thu, 31 Dec 2026 10:02:40 GMT</pubDate>
+      <enclosure url="https://github.com/KikiManjaro/KikAis/releases/download/v2.12.0/kikais-setup-2.12.0.exe" length="19879916" type="application/octet-stream" />
     </item>
   </channel>
 </rss>

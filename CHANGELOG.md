@@ -4,6 +4,26 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-31
+
+### Added
+- Compact mini mode (`Ctrl+Shift+M`): HUD with eight tab lenses, live reception/send/stats/simulation controls, quick NMEA decoding, documentation search, vessel following, and full-window handoff on the same tab; mini geometry is remembered and the full window size, maximized state and position are restored on exit
+- Mini top bar with app name, version, user-controlled always-on-top pin, overflow menu (update check, language, theme, settings backup, changelog, about) and explicit expand icon
+- Mini mode keeps actions in the mini window: add/edit sources and destinations, all eight tools, embedded AIS editor, documentation chapters, and scrolling changelog/about/backup dialogs adapted to small windows
+- Spotlight/Raycast-style command palette (`Ctrl+K`, loupe icon in both title bars): fuzzy matching with highlighted characters, keyword aliases, grouped results, contextual suggestions, recent commands, blurred backdrop, compact mini layout, and `Ctrl+Enter` to open the result in the full window
+- Opt-in system tray integration (off by default): "Keep in the notification area when closing" setting in the settings dialog, mini overflow menu and palette; tray icon with active-reception indicator, dynamic show/mini/full/start-stop reception/always-on-top/quit menu and hide-to-tray actions
+- Vessel selection and follow state shared between the mini map, command palette and full map
+
+### Changed
+- Theme changes now apply in a single frame without animated theme interpolation, removing repeated whole-tree rebuilds during switching
+- Full title bar actions share one uniform hit area and spacing; the palette launcher is a compact loupe icon
+- Linux release workflow explicitly installs `libx11-dev` and `libxi-dev` required by the tray backend
+
+### Fixed
+- Blank white window on some Impeller debug launches (`flutter run`): removed the unnecessary full-screen clip layer and request early recomposites after the window is shown and resized
+- Mini feed order now matches the full Reception page
+- About, changelog, settings backup and editor layouts now fit small mini windows
+
 ## [2.10.0] - 2026-12-28
 
 ### Added
@@ -221,7 +241,8 @@ All notable changes to KikAis are documented here. Format follows [Keep a Change
 ### Added
 - Early releases (v1.0.0 – v1.2.1): initial development iterations
 
-[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.9.4...HEAD
+[Unreleased]: https://github.com/KikiManjaro/KikAis/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.12.0
 [2.9.4]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.4
 [2.9.3]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.3
 [2.9.2]: https://github.com/KikiManjaro/KikAis/releases/tag/v2.9.2
