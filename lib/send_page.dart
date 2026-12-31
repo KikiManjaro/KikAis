@@ -69,6 +69,12 @@ class SendPageState extends State<SendPage> {
   /// without saving; the state is public so the shell can reach it.
   Future<void> openAddDestinationForTour() => _showEditor();
 
+  Future<void> openAddDestinationDialog() => _showEditor();
+
+  void openEditDestination(TargetConfig target) => _editTarget(target);
+
+  void toggleTarget(TargetConfig target) => _toggleCard(target);
+
   void _toggleCard(TargetConfig target) {
     _upsert(target);
   }
@@ -281,6 +287,7 @@ class _TargetEditorDialogState extends State<_TargetEditorDialog> {
       context,
       OnboardingStep.sendDialog,
       AlertDialog(
+        insetPadding: const EdgeInsets.all(8),
         title: Text(isNew ? l10n.sendAddDestination : l10n.sendEditDestination),
         content: SingleChildScrollView(
           child: Column(

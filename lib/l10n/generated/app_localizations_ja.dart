@@ -3938,4 +3938,163 @@ class AppLocalizationsJa extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'ミニ常時最前面モード（Ctrl+Shift+M）';
+
+  @override
+  String get tooltipMiniExpand => 'フルウィンドウに拡大';
+
+  @override
+  String get tooltipMiniMinimize => '最小化';
+
+  @override
+  String get tooltipMiniCommands => 'コマンド（Ctrl+K）';
+
+  @override
+  String get miniCommandsHint => '船舶、タブ、ツール、操作...';
+
+  @override
+  String get miniCommandsEmpty => '一致するコマンドがありません';
+
+  @override
+  String get miniNotPinned => 'ピン留めなし';
+
+  @override
+  String get miniFollow => '追跡';
+
+  @override
+  String get miniUnfollow => '追跡を停止';
+
+  @override
+  String get miniNoVessels => '地図に船舶がありません';
+
+  @override
+  String get miniSources => 'ソース';
+
+  @override
+  String get miniLastFrame => '最後のフレーム';
+
+  @override
+  String get miniNoFrame => 'まだフレームを受信していません';
+
+  @override
+  String get miniDestinations => '送信先';
+
+  @override
+  String get miniNoDestinations => '送信先が設定されていません';
+
+  @override
+  String get miniQuickDecodeHint => 'NMEA 文を貼り付け...';
+
+  @override
+  String get miniDecode => 'デコード';
+
+  @override
+  String get miniDecodeInvalid => 'デコードできない NMEA 文です';
+
+  @override
+  String get miniDecodeFragment => '複数パートの文：フルデコーダーを開いてください';
+
+  @override
+  String get miniOpenFull => 'フル表示で開く';
+
+  @override
+  String get miniVessels => '船舶';
+
+  @override
+  String get miniSimulationStart => 'シミュレーション開始';
+
+  @override
+  String get miniSimulationStop => 'シミュレーション停止';
+
+  @override
+  String get miniSimulationNeedsReception => 'シミュレーションを実行するには受信を開始してください';
+
+  @override
+  String get miniEditorPickType => 'メッセージを作成';
+
+  @override
+  String get miniEditorOpen => 'エディターを開く';
+
+  @override
+  String get miniDocsNoMatch => '章が見つかりません';
+
+  @override
+  String get onboardingMiniTitle => 'ミニモード';
+
+  @override
+  String get onboardingMiniBody =>
+      'KikAis をコンパクトなパネルのまま常に最前面に表示します。タブ切替、船舶の追跡、受信の一時停止、Ctrl+K でコマンドパレットを開けます。いつでも拡大して同じタブに戻れます。';
+
+  @override
+  String get miniForwardingOff => '転送停止中';
+
+  @override
+  String get miniBackTooltip => '戻る';
+
+  @override
+  String get miniMoreTooltip => 'その他の操作';
+
+  @override
+  String get paletteSuggestions => '候補';
+
+  @override
+  String get paletteRecent => '最近';
+
+  @override
+  String get paletteNavigation => 'ナビゲーション';
+
+  @override
+  String get paletteActions => '操作';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ 移動 · Enter 開く · Ctrl+Enter フル表示 · Esc 閉じる';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · 受信中';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · 受信停止中';
+
+  @override
+  String get trayShow => 'KikAis を表示';
+
+  @override
+  String get trayStartReception => '受信を開始';
+
+  @override
+  String get trayStopReception => '受信を停止';
+
+  @override
+  String get trayAlwaysOnTop => '常に最前面';
+
+  @override
+  String get trayQuit => 'KikAis を終了';
+
+  @override
+  String get trayHide => '通知領域に隠す';
+
+  @override
+  String get trayHintHidden => 'KikAis は通知領域で実行中です';
+
+  @override
+  String get menuLanguage => '言語';
+
+  @override
+  String get menuTheme => 'テーマ';
+
+  @override
+  String get menuBackup => '設定をバックアップ';
+
+  @override
+  String get settingsKeepInTray => '閉じるときに通知領域に残す';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'ウィンドウを閉じても KikAis はシステムトレイで動作を続けます。終了するにはトレイメニューの終了を使用してください。';
+
+  @override
+  String get menuKeepInTray => '閉じたらトレイに残す';
 }

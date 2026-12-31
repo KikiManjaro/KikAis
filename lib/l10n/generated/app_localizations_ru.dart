@@ -4064,4 +4064,167 @@ class AppLocalizationsRu extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'Мини-режим поверх окон (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Развернуть в полное окно';
+
+  @override
+  String get tooltipMiniMinimize => 'Свернуть';
+
+  @override
+  String get tooltipMiniCommands => 'Команды (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Судно, вкладка, инструмент, действие...';
+
+  @override
+  String get miniCommandsEmpty => 'Нет подходящих команд';
+
+  @override
+  String get miniNotPinned => 'Не закреплено';
+
+  @override
+  String get miniFollow => 'Следить';
+
+  @override
+  String get miniUnfollow => 'Прекратить слежение';
+
+  @override
+  String get miniNoVessels => 'На карте нет судов';
+
+  @override
+  String get miniSources => 'Источники';
+
+  @override
+  String get miniLastFrame => 'Последний кадр';
+
+  @override
+  String get miniNoFrame => 'Кадры ещё не получены';
+
+  @override
+  String get miniDestinations => 'Назначения';
+
+  @override
+  String get miniNoDestinations => 'Назначения не настроены';
+
+  @override
+  String get miniQuickDecodeHint => 'Вставьте предложение NMEA...';
+
+  @override
+  String get miniDecode => 'Декодировать';
+
+  @override
+  String get miniDecodeInvalid => 'Предложение NMEA не декодируется';
+
+  @override
+  String get miniDecodeFragment =>
+      'Составное предложение: откройте полный декодер';
+
+  @override
+  String get miniOpenFull => 'Открыть полный вид';
+
+  @override
+  String get miniVessels => 'Суда';
+
+  @override
+  String get miniSimulationStart => 'Запустить симуляцию';
+
+  @override
+  String get miniSimulationStop => 'Остановить симуляцию';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Запустите приём, чтобы включить симуляцию';
+
+  @override
+  String get miniEditorPickType => 'Составить сообщение';
+
+  @override
+  String get miniEditorOpen => 'Открыть редактор';
+
+  @override
+  String get miniDocsNoMatch => 'Глава не найдена';
+
+  @override
+  String get onboardingMiniTitle => 'Мини-режим';
+
+  @override
+  String get onboardingMiniBody =>
+      'Держите KikAis поверх других окон в компактной панели. Переключайте вкладки, следите за судном, ставьте приём на паузу или открывайте палитру команд через Ctrl+K. Разверните окно в любой момент, чтобы вернуться к той же вкладке.';
+
+  @override
+  String get miniForwardingOff => 'Пересылка остановлена';
+
+  @override
+  String get miniBackTooltip => 'Назад';
+
+  @override
+  String get miniMoreTooltip => 'Другие действия';
+
+  @override
+  String get paletteSuggestions => 'Подсказки';
+
+  @override
+  String get paletteRecent => 'Недавние';
+
+  @override
+  String get paletteNavigation => 'Навигация';
+
+  @override
+  String get paletteActions => 'Действия';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ выбор · Enter открыть · Ctrl+Enter открыть полностью · Esc закрыть';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Приём активен';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Приём остановлен';
+
+  @override
+  String get trayShow => 'Показать KikAis';
+
+  @override
+  String get trayStartReception => 'Запустить приём';
+
+  @override
+  String get trayStopReception => 'Остановить приём';
+
+  @override
+  String get trayAlwaysOnTop => 'Поверх всех окон';
+
+  @override
+  String get trayQuit => 'Выйти из KikAis';
+
+  @override
+  String get trayHide => 'Скрыть в области уведомлений';
+
+  @override
+  String get trayHintHidden =>
+      'KikAis продолжает работать в области уведомлений';
+
+  @override
+  String get menuLanguage => 'Язык';
+
+  @override
+  String get menuTheme => 'Тема';
+
+  @override
+  String get menuBackup => 'Резервная копия настроек';
+
+  @override
+  String get settingsKeepInTray =>
+      'Оставлять в области уведомлений при закрытии';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'После закрытия окна KikAis продолжает работать в системном трее. Для выхода используйте пункт меню трея.';
+
+  @override
+  String get menuKeepInTray => 'Оставаться в трее при закрытии';
 }

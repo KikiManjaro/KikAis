@@ -4063,4 +4063,165 @@ class AppLocalizationsNl extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'Mini-modus altijd bovenaan (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Vergroten naar het volledige venster';
+
+  @override
+  String get tooltipMiniMinimize => 'Minimaliseren';
+
+  @override
+  String get tooltipMiniCommands => 'Opdrachten (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Schip, tabblad, hulpmiddel, actie...';
+
+  @override
+  String get miniCommandsEmpty => 'Geen overeenkomende opdracht';
+
+  @override
+  String get miniNotPinned => 'Niet vastgezet';
+
+  @override
+  String get miniFollow => 'Volgen';
+
+  @override
+  String get miniUnfollow => 'Niet meer volgen';
+
+  @override
+  String get miniNoVessels => 'Geen schip op de kaart';
+
+  @override
+  String get miniSources => 'Bronnen';
+
+  @override
+  String get miniLastFrame => 'Laatste frame';
+
+  @override
+  String get miniNoFrame => 'Nog geen frame ontvangen';
+
+  @override
+  String get miniDestinations => 'Bestemmingen';
+
+  @override
+  String get miniNoDestinations => 'Geen bestemming geconfigureerd';
+
+  @override
+  String get miniQuickDecodeHint => 'Plak een NMEA-zin...';
+
+  @override
+  String get miniDecode => 'Decoderen';
+
+  @override
+  String get miniDecodeInvalid => 'Niet-decodeerbare NMEA-zin';
+
+  @override
+  String get miniDecodeFragment =>
+      'Meerdelig bericht: open de volledige decoder';
+
+  @override
+  String get miniOpenFull => 'Openen in volledig venster';
+
+  @override
+  String get miniVessels => 'Schepen';
+
+  @override
+  String get miniSimulationStart => 'Simulatie starten';
+
+  @override
+  String get miniSimulationStop => 'Simulatie stoppen';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Start ontvangst om de simulatie uit te voeren';
+
+  @override
+  String get miniEditorPickType => 'Bericht opstellen';
+
+  @override
+  String get miniEditorOpen => 'Editor openen';
+
+  @override
+  String get miniDocsNoMatch => 'Geen hoofdstuk gevonden';
+
+  @override
+  String get onboardingMiniTitle => 'Mini-modus';
+
+  @override
+  String get onboardingMiniBody =>
+      'Houd KikAis boven andere vensters in een compact dashboard. Wissel van tabblad, volg een schip, pauzeer de ontvangst of open het opdrachtenpalet met Ctrl+K. Vergroot wanneer je wilt om hetzelfde tabblad terug te vinden.';
+
+  @override
+  String get miniForwardingOff => 'Doorsturen gestopt';
+
+  @override
+  String get miniBackTooltip => 'Terug';
+
+  @override
+  String get miniMoreTooltip => 'Meer acties';
+
+  @override
+  String get paletteSuggestions => 'Suggesties';
+
+  @override
+  String get paletteRecent => 'Recent';
+
+  @override
+  String get paletteNavigation => 'Navigatie';
+
+  @override
+  String get paletteActions => 'Acties';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ navigeren · Enter openen · Ctrl+Enter volledig openen · Esc sluiten';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Ontvangst actief';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Ontvangst gestopt';
+
+  @override
+  String get trayShow => 'KikAis tonen';
+
+  @override
+  String get trayStartReception => 'Ontvangst starten';
+
+  @override
+  String get trayStopReception => 'Ontvangst stoppen';
+
+  @override
+  String get trayAlwaysOnTop => 'Altijd bovenaan';
+
+  @override
+  String get trayQuit => 'KikAis afsluiten';
+
+  @override
+  String get trayHide => 'Verbergen in systeemvak';
+
+  @override
+  String get trayHintHidden => 'KikAis blijft actief in het systeemvak';
+
+  @override
+  String get menuLanguage => 'Taal';
+
+  @override
+  String get menuTheme => 'Thema';
+
+  @override
+  String get menuBackup => 'Instellingen back-uppen';
+
+  @override
+  String get settingsKeepInTray => 'Bij sluiten in het systeemvak houden';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'KikAis blijft op de achtergrond draaien in het systeemvak. Gebruik Afsluiten in het menu om te stoppen.';
+
+  @override
+  String get menuKeepInTray => 'In systeemvak blijven bij sluiten';
 }

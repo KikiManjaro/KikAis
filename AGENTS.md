@@ -23,7 +23,7 @@ flutter test --coverage                  # line coverage in coverage/lcov.info (
 pwsh scripts/test.ps1                    # reliable runner; per-file fallback if flutter_tester crashes
 pwsh scripts/check.ps1                   # single-command verify: format + analyze + test (MUST run before done)
 flutter build windows --release
-flutter build linux --release            # needs sudo apt install libgtk-3-dev ninja-build
+flutter build linux --release            # needs sudo apt install libgtk-3-dev libx11-dev libxi-dev ninja-build
 flutter clean                            # after adding/upgrading a native plugin
 
 # SDR / DSP harness (no live dongle needed)

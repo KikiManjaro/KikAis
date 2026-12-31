@@ -85,6 +85,10 @@ This architecture keeps data handling performant while maintaining a responsive,
 - Light / dark / high-contrast **themes**
 - **Automatic updates** on Windows (WinSparkle), with a manual **"Check for updates"** button in the top bar; a green badge appears next to the version number when a new release is available — click it to update
 - **Always-on-top pin** in the title bar (Windows, Linux/X11, macOS), persisted across restarts
+- **Mini mode** (`Ctrl+Shift+M`): a compact always-on-top HUD with dedicated views for every tab, live forwarding and simulation controls, quick NMEA decoding, vessel following and a command palette (`Ctrl+K`). Expanding returns to the full window on the same tab, with its size, maximized state and pin preference restored
+- **Command palette** (`Ctrl+K`, loupe icon in both title bars): Spotlight/Raycast-style floating search with fuzzy matching and highlighted letters, keyword aliases, grouped results, contextual suggestions, recent commands, and `Ctrl+Enter` to open a result in the full window
+- **System tray** (opt-in, off by default): enable "Keep in the notification area when closing" in the settings dialog, mini `⋯` menu or command palette to get the tray icon with active-reception indicator and the menu for show, mini/full, start/stop reception, always on top and quit; closing then hides to the tray instead of quitting
+- **Mini mode keeps you in mini**: add/edit sources and destinations, open every tool, compose messages, read documentation and open changelog/about/backup dialogs without expanding; the top bar keeps the app name and version and an overflow menu with update check, language, theme and settings
 - **Offline low-res basemap**: embedded Natural Earth 1:50m world land polygons (coastlines and islands), selectable in the map layers menu, works without network
 - **What's new**: before updating, clicking the green update badge previews the release notes since the installed version; after an update, a dialog lists the changes since the previously seen version; click the version number in the title bar to reopen the full changelog
 - **Map memory**: the map restores its last position and zoom on the next launch
@@ -184,7 +188,6 @@ Shipped changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 #### Features
 - **Forwarding filters**: extend per-destination filtering beyond AIS message type (geographic zone, vessel, etc.).
-- **Minified/compact mode**: add a compact window mode with its always-on-top pin retained in the title bar.
 - **Other platforms**: improve macOS, iOS and Android compatibility.
 
 ## 🤝 Contributing

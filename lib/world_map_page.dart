@@ -12,6 +12,7 @@ import 'app_settings.dart';
 import 'basemaps.dart';
 import 'boat.dart';
 import 'boat_export.dart';
+import 'boat_focus.dart';
 import 'boat_list_panel.dart';
 import 'boat_map_layer.dart';
 import 'boatmanager.dart';
@@ -45,7 +46,10 @@ class WorldMapPage extends StatefulWidget {
   /// Overridable for tests (avoids real network tile requests).
   final TileProvider? tileProvider;
 
-  const WorldMapPage({super.key, this.tileProvider});
+  /// Shared selection/follow state with the mini mode.
+  final BoatFocusController? focus;
+
+  const WorldMapPage({super.key, this.tileProvider, this.focus});
 
   @override
   State<WorldMapPage> createState() => WorldMapPageState();
@@ -69,6 +73,7 @@ class WorldMapPageState extends State<WorldMapPage> {
   late double _initialZoom;
   late LatLng _cameraCenter;
   Timer? _cameraSaveTimer;
+  int _focusRevision = -1;
 
   /// Memoized result of [_visibleBoats], keyed by [BoatManager.boatsVersion]
   /// and the current filters so unrelated rebuilds reuse the same list instance
@@ -109,10 +114,52 @@ class WorldMapPageState extends State<WorldMapPage> {
       }
     });
     _boatManager.addListener(_onBoatsChanged);
+    final focus = widget.focus;
+    if (focus != null) {
+      _focusRevision = focus.requestRevision;
+      focus.addListener(_onSharedFocusChanged);
+    }
+  }
+
+  void _onSharedFocusChanged() {
+    final focus = widget.focus;
+    if (focus == null || focus.requestRevision == _focusRevision) return;
+    _focusRevision = focus.requestRevision;
+    final mmsi = focus.selectedMmsi;
+    if (mmsi == null) return;
+    final boat = _findBoat(mmsi);
+    if (boat == null) return;
+    final lat = boat.lat;
+    final lon = boat.lon;
+    final shouldFollow = focus.followingMmsi == mmsi;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (lat != null && lon != null) {
+        try {
+          final targetZoom = _zoom < 6 ? 7.0 : _zoom;
+          _mapController.move(LatLng(lat, lon), targetZoom);
+          _zoom = targetZoom;
+        } catch (_) {}
+      }
+      setState(() {
+        _selected = boat;
+        _followingMmsi = shouldFollow ? mmsi : null;
+        _showBoatList = false;
+        _hoverName = null;
+      });
+    });
+  }
+
+  void _syncFocusFromMap() {
+    widget.focus?.mirrorFromMap(
+      selected: _selected?.mmsi,
+      following: _followingMmsi,
+    );
   }
 
   @override
   void dispose() {
+    widget.focus?.removeListener(_onSharedFocusChanged);
     _boatManager.removeListener(_onBoatsChanged);
     if (_cameraSaveTimer?.isActive ?? false) {
       _cameraSaveTimer!.cancel();
@@ -179,6 +226,7 @@ class WorldMapPageState extends State<WorldMapPage> {
       _followingMmsi = null;
       _selected = null;
     });
+    _syncFocusFromMap();
   }
 
   void _toggleBoatList() {
@@ -186,6 +234,7 @@ class WorldMapPageState extends State<WorldMapPage> {
       _showBoatList = !_showBoatList;
       if (_showBoatList) _selected = null;
     });
+    if (_showBoatList) _syncFocusFromMap();
   }
 
   void _selectFromList(Boat boat) {
@@ -201,6 +250,7 @@ class WorldMapPageState extends State<WorldMapPage> {
       _selected = boat;
       _showBoatList = false;
     });
+    _syncFocusFromMap();
   }
 
   Future<void> _exportBoats(BoatExportFormat format, List<Boat> boats) async {
@@ -351,6 +401,7 @@ class WorldMapPageState extends State<WorldMapPage> {
     final boat = _findBoat(mmsi);
     if (boat == null) return;
     setState(() => _followingMmsi = mmsi);
+    _syncFocusFromMap();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || boat.lat == null || boat.lon == null) return;
       try {
@@ -752,7 +803,10 @@ class WorldMapPageState extends State<WorldMapPage> {
                 clusterEnabled: clusterEnabled,
                 showTrails: settings.showTrails,
                 showVectors: settings.showVectors,
-                onBoatTap: (boat) => setState(() => _selected = boat),
+                onBoatTap: (boat) {
+                  setState(() => _selected = boat);
+                  _syncFocusFromMap();
+                },
                 onClusterTap: (latLng) {
                   try {
                     _mapController.move(latLng, _zoom + 1);
@@ -811,8 +865,10 @@ class WorldMapPageState extends State<WorldMapPage> {
                             icon: const Icon(Icons.close, size: 16),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            onPressed: () =>
-                                setState(() => _followingMmsi = null),
+                            onPressed: () {
+                              setState(() => _followingMmsi = null);
+                              _syncFocusFromMap();
+                            },
                           ),
                         ),
                       ],
@@ -885,7 +941,10 @@ class WorldMapPageState extends State<WorldMapPage> {
                     ? const SizedBox.shrink()
                     : BoatInfoBubble(
                         boat: _selected!,
-                        onClose: () => setState(() => _selected = null),
+                        onClose: () {
+                          setState(() => _selected = null);
+                          _syncFocusFromMap();
+                        },
                       ),
               ),
             ),

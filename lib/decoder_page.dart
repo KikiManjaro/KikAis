@@ -27,6 +27,11 @@ class DecoderPageState extends State<DecoderPage> {
       GlobalKey<NmeaDecoderToolState>();
   DecoderTool _tool = DecoderTool.decoder;
 
+  void selectTool(DecoderTool tool) {
+    if (tool == _tool) return;
+    setState(() => _tool = tool);
+  }
+
   /// Loads [text] into the NMEA decoder tool and decodes it immediately.
   /// Used by the Documentation tab's "Open in Decoder" action.
   void loadSentences(String text) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/generated/app_localizations.dart';
+import 'themes.dart';
 
 /// Typed access to the current [AppLocalizations] instance for a [BuildContext].
 ///
@@ -28,4 +29,28 @@ const List<String> kSupportedLocaleCodes = [
 String resolveSystemLocaleCode(Locale locale) {
   final code = locale.languageCode.toLowerCase();
   return kSupportedLocaleCodes.contains(code) ? code : 'en';
+}
+
+String languageDisplayName(AppLocalizations l10n, String code) {
+  return switch (code) {
+    'en' => l10n.languageEn,
+    'fr' => l10n.languageFr,
+    'es' => l10n.languageEs,
+    'de' => l10n.languageDe,
+    'pt' => l10n.languagePt,
+    'it' => l10n.languageIt,
+    'nl' => l10n.languageNl,
+    'zh' => l10n.languageZh,
+    'ja' => l10n.languageJa,
+    'ru' => l10n.languageRu,
+    _ => code,
+  };
+}
+
+String themeDisplayName(AppLocalizations l10n, AppTheme theme) {
+  return switch (theme) {
+    AppTheme.dark => l10n.themeDark,
+    AppTheme.light => l10n.themeLight,
+    AppTheme.highContrast => l10n.themeHighContrast,
+  };
 }

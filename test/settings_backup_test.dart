@@ -19,6 +19,7 @@ void main() {
       ..localeCode = 'fr'
       ..basemapId = 'carto-dark'
       ..alwaysOnTop = true
+      ..keepInTray = true
       ..mapClusterEnabled = false
       ..sendToMap = true
       ..decodeEnabled = false
@@ -58,6 +59,7 @@ void main() {
     expect(restored.localeCode, 'fr');
     expect(restored.basemapId, 'carto-dark');
     expect(restored.alwaysOnTop, isTrue);
+    expect(restored.keepInTray, isTrue);
     expect(restored.mapClusterEnabled, isFalse);
     expect(restored.sendToMap, isTrue);
     expect(restored.decodeEnabled, isFalse);

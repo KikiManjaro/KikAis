@@ -36,6 +36,7 @@ class AppSettings extends ChangeNotifier {
   static const _kOnboardingVersion = 'onboardingVersion';
   static const _kChangelogSeenVersion = 'changelogSeenVersion';
   static const _kAlwaysOnTop = 'alwaysOnTop';
+  static const _kKeepInTray = 'keepInTrayOnClose';
   static const _kMapLat = 'mapLat';
   static const _kMapLon = 'mapLon';
   static const _kMapZoom = 'mapZoom';
@@ -57,6 +58,9 @@ class AppSettings extends ChangeNotifier {
 
   /// Keeps the main window above other application windows.
   bool alwaysOnTop = false;
+
+  /// Hides the window to the system tray on close instead of quitting.
+  bool keepInTray = false;
 
   List<TargetConfig> targets = [];
   final Map<String, bool> feedEnabled = {};
@@ -138,6 +142,13 @@ class AppSettings extends ChangeNotifier {
     alwaysOnTop = value;
     notifyListeners();
     saveAlwaysOnTop(value);
+  }
+
+  void setKeepInTray(bool value) {
+    if (keepInTray == value) return;
+    keepInTray = value;
+    notifyListeners();
+    saveKeepInTray(value);
   }
 
   void setTargets(List<TargetConfig> value) {
@@ -239,6 +250,7 @@ class AppSettings extends ChangeNotifier {
     onboardingVersion = readInt(_kOnboardingVersion) ?? 0;
     changelogSeenVersion = readString(_kChangelogSeenVersion);
     alwaysOnTop = readBool(_kAlwaysOnTop, false);
+    keepInTray = readBool(_kKeepInTray, false);
     mapLat = readDouble(_kMapLat);
     mapLon = readDouble(_kMapLon);
     mapZoom = readDouble(_kMapZoom);
@@ -392,6 +404,11 @@ class AppSettings extends ChangeNotifier {
     await prefs.setBool(_kAlwaysOnTop, value);
   }
 
+  Future<void> saveKeepInTray(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kKeepInTray, value);
+  }
+
   /// Persists the map camera so it can be restored on the next launch.
   Future<void> saveMapCamera(
     double latitude,
@@ -514,6 +531,7 @@ class AppSettings extends ChangeNotifier {
     await prefs.setBool(_kLogShowTimestamp, logShowTimestamp);
     await prefs.setBool(_kLogShowIcons, logShowIcons);
     await prefs.setBool(_kAlwaysOnTop, alwaysOnTop);
+    await prefs.setBool(_kKeepInTray, keepInTray);
     if (mapLat != null && mapLon != null && mapZoom != null) {
       await prefs.setDouble(_kMapLat, mapLat!);
       await prefs.setDouble(_kMapLon, mapLon!);

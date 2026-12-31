@@ -7362,6 +7362,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rate}/s'**
   String statsChannelRate(Object rate);
+
+  /// No description provided for @tooltipMiniMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini always-on-top mode (Ctrl+Shift+M)'**
+  String get tooltipMiniMode;
+
+  /// No description provided for @tooltipMiniExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand to the full window'**
+  String get tooltipMiniExpand;
+
+  /// No description provided for @tooltipMiniMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get tooltipMiniMinimize;
+
+  /// No description provided for @tooltipMiniCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands (Ctrl+K)'**
+  String get tooltipMiniCommands;
+
+  /// No description provided for @miniCommandsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Vessel, tab, tool, action...'**
+  String get miniCommandsHint;
+
+  /// No description provided for @miniCommandsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching command'**
+  String get miniCommandsEmpty;
+
+  /// No description provided for @miniNotPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not pinned'**
+  String get miniNotPinned;
+
+  /// No description provided for @miniFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get miniFollow;
+
+  /// No description provided for @miniUnfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following'**
+  String get miniUnfollow;
+
+  /// No description provided for @miniNoVessels.
+  ///
+  /// In en, this message translates to:
+  /// **'No vessel on the map'**
+  String get miniNoVessels;
+
+  /// No description provided for @miniSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get miniSources;
+
+  /// No description provided for @miniLastFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Last frame'**
+  String get miniLastFrame;
+
+  /// No description provided for @miniNoFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'No frame received yet'**
+  String get miniNoFrame;
+
+  /// No description provided for @miniDestinations.
+  ///
+  /// In en, this message translates to:
+  /// **'Destinations'**
+  String get miniDestinations;
+
+  /// No description provided for @miniNoDestinations.
+  ///
+  /// In en, this message translates to:
+  /// **'No destination configured'**
+  String get miniNoDestinations;
+
+  /// No description provided for @miniQuickDecodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an NMEA sentence...'**
+  String get miniQuickDecodeHint;
+
+  /// No description provided for @miniDecode.
+  ///
+  /// In en, this message translates to:
+  /// **'Decode'**
+  String get miniDecode;
+
+  /// No description provided for @miniDecodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a decodable NMEA sentence'**
+  String get miniDecodeInvalid;
+
+  /// No description provided for @miniDecodeFragment.
+  ///
+  /// In en, this message translates to:
+  /// **'Multipart sentence: open the full decoder'**
+  String get miniDecodeFragment;
+
+  /// No description provided for @miniOpenFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Open full view'**
+  String get miniOpenFull;
+
+  /// No description provided for @miniVessels.
+  ///
+  /// In en, this message translates to:
+  /// **'Vessels'**
+  String get miniVessels;
+
+  /// No description provided for @miniSimulationStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start simulation'**
+  String get miniSimulationStart;
+
+  /// No description provided for @miniSimulationStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop simulation'**
+  String get miniSimulationStop;
+
+  /// No description provided for @miniSimulationNeedsReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reception to run the simulation'**
+  String get miniSimulationNeedsReception;
+
+  /// No description provided for @miniEditorPickType.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose a message'**
+  String get miniEditorPickType;
+
+  /// No description provided for @miniEditorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the editor'**
+  String get miniEditorOpen;
+
+  /// No description provided for @miniDocsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No chapter found'**
+  String get miniDocsNoMatch;
+
+  /// No description provided for @onboardingMiniTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini mode'**
+  String get onboardingMiniTitle;
+
+  /// No description provided for @onboardingMiniBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep KikAis above other windows in a compact dashboard. Switch tabs, follow a vessel, pause reception or open the command palette with Ctrl+K. Expand any time to find the same tab.'**
+  String get onboardingMiniBody;
+
+  /// No description provided for @miniForwardingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarding stopped'**
+  String get miniForwardingOff;
+
+  /// No description provided for @miniBackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get miniBackTooltip;
+
+  /// No description provided for @miniMoreTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get miniMoreTooltip;
+
+  /// No description provided for @paletteSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get paletteSuggestions;
+
+  /// No description provided for @paletteRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get paletteRecent;
+
+  /// No description provided for @paletteNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get paletteNavigation;
+
+  /// No description provided for @paletteActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get paletteActions;
+
+  /// No description provided for @miniPaletteFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'↑↓ navigate · Enter open · Ctrl+Enter open full · Esc close'**
+  String get miniPaletteFooter;
+
+  /// No description provided for @trayTooltipRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'KikAis · Reception active'**
+  String get trayTooltipRunning;
+
+  /// No description provided for @trayTooltipIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'KikAis · Reception stopped'**
+  String get trayTooltipIdle;
+
+  /// No description provided for @trayShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show KikAis'**
+  String get trayShow;
+
+  /// No description provided for @trayStartReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reception'**
+  String get trayStartReception;
+
+  /// No description provided for @trayStopReception.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reception'**
+  String get trayStopReception;
+
+  /// No description provided for @trayAlwaysOnTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on top'**
+  String get trayAlwaysOnTop;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit KikAis'**
+  String get trayQuit;
+
+  /// No description provided for @trayHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide to notification area'**
+  String get trayHide;
+
+  /// No description provided for @trayHintHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'KikAis is still running in the notification area'**
+  String get trayHintHidden;
+
+  /// No description provided for @menuLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get menuLanguage;
+
+  /// No description provided for @menuTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get menuTheme;
+
+  /// No description provided for @menuBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up settings'**
+  String get menuBackup;
+
+  /// No description provided for @settingsKeepInTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in the notification area when closing'**
+  String get settingsKeepInTray;
+
+  /// No description provided for @settingsKeepInTrayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'KikAis keeps running in the system tray when the window is closed. Use Quit in the tray menu to exit.'**
+  String get settingsKeepInTrayHint;
+
+  /// No description provided for @menuKeepInTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in tray on close'**
+  String get menuKeepInTray;
 }
 
 class _AppLocalizationsDelegate

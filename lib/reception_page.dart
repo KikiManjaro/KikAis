@@ -140,6 +140,7 @@ class ReceptionPageState extends State<ReceptionPage> {
   /// Active RTL-SDR players, keyed by feed.key.
   final Map<String, AisCatcherFeedPlayer> _rtlSdrPlayers = {};
 
+  final ValueNotifier<String?> latestMessage = ValueNotifier(null);
   bool isRunning = false;
   bool _reconnectingHardware = false;
   DateTime? _heartbeatAt;
@@ -168,6 +169,7 @@ class ReceptionPageState extends State<ReceptionPage> {
 
     forwarderService = ForwarderService(
       onLog: (message, starter, name) {
+        if (message != latestMessage.value) latestMessage.value = message;
         final (_, sentence) = NmeaTagBlock.split(message);
         final isAis = sentence.startsWith('!');
         if (isAis) {
@@ -255,6 +257,8 @@ class ReceptionPageState extends State<ReceptionPage> {
   }
 
   List<FeedDef> get _allFeeds => [...kFeedDefs, ..._customFeeds];
+
+  List<FeedDef> get allFeeds => _allFeeds;
 
   /// The simulation service, exposed to the Simulation tab.
   SimulatorService get simService => sim;
@@ -349,6 +353,16 @@ class ReceptionPageState extends State<ReceptionPage> {
         _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
       }
     });
+  }
+
+  Future<void> startReception() async {
+    widget.boat.start();
+    await startForwarder();
+  }
+
+  Future<void> stopReception() async {
+    widget.boat.stop();
+    await stopForwarder();
   }
 
   Future<void> startForwarder() async {
@@ -712,7 +726,9 @@ class ReceptionPageState extends State<ReceptionPage> {
 
   /// Opens the add-source dialog for the guided tour. The tour closes it
   /// without adding anything.
-  Future<void> openAddSourceForTour() => _showAddFeedDialog();
+  Future<void> openAddSourceDialog() => _showAddFeedDialog();
+
+  Future<void> openAddSourceForTour() => openAddSourceDialog();
 
   Future<void> _showAddFeedDialog() async {
     final feed = await showDialog<FeedDef>(
@@ -904,6 +920,7 @@ class ReceptionPageState extends State<ReceptionPage> {
   void dispose() {
     _statusTimer?.cancel();
     _statusTick.dispose();
+    latestMessage.dispose();
     _tilesCache.clear();
     _tilesEnabledCache.clear();
     _scrollController.dispose();
@@ -1198,11 +1215,9 @@ class ReceptionPageState extends State<ReceptionPage> {
                         ),
                         onPressed: () {
                           if (isRunning) {
-                            stopForwarder();
-                            widget.boat.stop();
+                            stopReception();
                           } else {
-                            startForwarder();
-                            widget.boat.start();
+                            startReception();
                           }
                         },
                       ),
@@ -1617,6 +1632,7 @@ class _AddFeedDialogState extends State<_AddFeedDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      insetPadding: const EdgeInsets.all(8),
       title: Text(context.l10n.receptionAddSource),
       content: SizedBox(
         width: 600,
@@ -1625,37 +1641,42 @@ class _AddFeedDialogState extends State<_AddFeedDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SegmentedButton<FeedType>(
-                showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                segments: [
-                  ButtonSegment(
-                    value: FeedType.network,
-                    label: Text(context.l10n.receptionNetwork),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SegmentedButton<FeedType>(
+                  showSelectedIcon: false,
+                  style: const ButtonStyle(
+                    visualDensity: VisualDensity.compact,
                   ),
-                  ButtonSegment(
-                    value: FeedType.file,
-                    label: Text(context.l10n.receptionFile),
-                  ),
-                  ButtonSegment(
-                    value: FeedType.serial,
-                    label: Text(context.l10n.receptionSerial),
-                  ),
-                  ButtonSegment(
-                    value: FeedType.rtlsdr,
-                    label: Text(context.l10n.receptionRtlSdr),
-                  ),
-                ],
-                selected: {_type},
-                onSelectionChanged: (s) {
-                  setState(() => _type = s.first);
-                  if (s.first == FeedType.serial) {
-                    _refreshSerialPorts();
-                  }
-                  if (s.first == FeedType.rtlsdr) {
-                    _refreshRtlSdrDevices();
-                  }
-                },
+                  segments: [
+                    ButtonSegment(
+                      value: FeedType.network,
+                      label: Text(context.l10n.receptionNetwork),
+                    ),
+                    ButtonSegment(
+                      value: FeedType.file,
+                      label: Text(context.l10n.receptionFile),
+                    ),
+                    ButtonSegment(
+                      value: FeedType.serial,
+                      label: Text(context.l10n.receptionSerial),
+                    ),
+                    ButtonSegment(
+                      value: FeedType.rtlsdr,
+                      label: Text(context.l10n.receptionRtlSdr),
+                    ),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: (s) {
+                    setState(() => _type = s.first);
+                    if (s.first == FeedType.serial) {
+                      _refreshSerialPorts();
+                    }
+                    if (s.first == FeedType.rtlsdr) {
+                      _refreshRtlSdrDevices();
+                    }
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               HoverTooltip(

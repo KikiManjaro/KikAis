@@ -4054,4 +4054,165 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'Mini always-on-top mode (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Expand to the full window';
+
+  @override
+  String get tooltipMiniMinimize => 'Minimize';
+
+  @override
+  String get tooltipMiniCommands => 'Commands (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Vessel, tab, tool, action...';
+
+  @override
+  String get miniCommandsEmpty => 'No matching command';
+
+  @override
+  String get miniNotPinned => 'Not pinned';
+
+  @override
+  String get miniFollow => 'Follow';
+
+  @override
+  String get miniUnfollow => 'Stop following';
+
+  @override
+  String get miniNoVessels => 'No vessel on the map';
+
+  @override
+  String get miniSources => 'Sources';
+
+  @override
+  String get miniLastFrame => 'Last frame';
+
+  @override
+  String get miniNoFrame => 'No frame received yet';
+
+  @override
+  String get miniDestinations => 'Destinations';
+
+  @override
+  String get miniNoDestinations => 'No destination configured';
+
+  @override
+  String get miniQuickDecodeHint => 'Paste an NMEA sentence...';
+
+  @override
+  String get miniDecode => 'Decode';
+
+  @override
+  String get miniDecodeInvalid => 'Not a decodable NMEA sentence';
+
+  @override
+  String get miniDecodeFragment => 'Multipart sentence: open the full decoder';
+
+  @override
+  String get miniOpenFull => 'Open full view';
+
+  @override
+  String get miniVessels => 'Vessels';
+
+  @override
+  String get miniSimulationStart => 'Start simulation';
+
+  @override
+  String get miniSimulationStop => 'Stop simulation';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Start reception to run the simulation';
+
+  @override
+  String get miniEditorPickType => 'Compose a message';
+
+  @override
+  String get miniEditorOpen => 'Open the editor';
+
+  @override
+  String get miniDocsNoMatch => 'No chapter found';
+
+  @override
+  String get onboardingMiniTitle => 'Mini mode';
+
+  @override
+  String get onboardingMiniBody =>
+      'Keep KikAis above other windows in a compact dashboard. Switch tabs, follow a vessel, pause reception or open the command palette with Ctrl+K. Expand any time to find the same tab.';
+
+  @override
+  String get miniForwardingOff => 'Forwarding stopped';
+
+  @override
+  String get miniBackTooltip => 'Back';
+
+  @override
+  String get miniMoreTooltip => 'More actions';
+
+  @override
+  String get paletteSuggestions => 'Suggestions';
+
+  @override
+  String get paletteRecent => 'Recent';
+
+  @override
+  String get paletteNavigation => 'Navigation';
+
+  @override
+  String get paletteActions => 'Actions';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ navigate · Enter open · Ctrl+Enter open full · Esc close';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Reception active';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Reception stopped';
+
+  @override
+  String get trayShow => 'Show KikAis';
+
+  @override
+  String get trayStartReception => 'Start reception';
+
+  @override
+  String get trayStopReception => 'Stop reception';
+
+  @override
+  String get trayAlwaysOnTop => 'Always on top';
+
+  @override
+  String get trayQuit => 'Quit KikAis';
+
+  @override
+  String get trayHide => 'Hide to notification area';
+
+  @override
+  String get trayHintHidden =>
+      'KikAis is still running in the notification area';
+
+  @override
+  String get menuLanguage => 'Language';
+
+  @override
+  String get menuTheme => 'Theme';
+
+  @override
+  String get menuBackup => 'Back up settings';
+
+  @override
+  String get settingsKeepInTray => 'Keep in the notification area when closing';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'KikAis keeps running in the system tray when the window is closed. Use Quit in the tray menu to exit.';
+
+  @override
+  String get menuKeepInTray => 'Stay in tray on close';
 }

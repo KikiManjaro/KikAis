@@ -16,19 +16,29 @@ import 'widgets.dart';
 class AisEditorPage extends StatefulWidget {
   final Future<void> Function(String nmea)? onSimulateReception;
   final ValueListenable<bool> running;
+  final bool embedded;
+  final int? initialType;
 
   const AisEditorPage({
     super.key,
     this.onSimulateReception,
     required this.running,
+    this.embedded = false,
+    this.initialType,
   });
 
   @override
-  State<AisEditorPage> createState() => _AisEditorPageState();
+  State<AisEditorPage> createState() => AisEditorPageState();
 }
 
-class _AisEditorPageState extends State<AisEditorPage> {
-  int _type = 1;
+class AisEditorPageState extends State<AisEditorPage> {
+  late int _type;
+
+  void openType(int type) {
+    if (type == _type) return;
+    setState(() => _type = type);
+  }
+
   final Map<String, TextEditingController> _controllers = {};
   String _talker = 'AI';
   bool _nmea4Tags = false;
@@ -46,6 +56,7 @@ class _AisEditorPageState extends State<AisEditorPage> {
   @override
   void initState() {
     super.initState();
+    _type = widget.initialType ?? 1;
     _recreateControllers();
     _rebuild();
   }
@@ -250,141 +261,249 @@ class _AisEditorPageState extends State<AisEditorPage> {
     final appColors =
         Theme.of(context).extension<AppColors>() ?? AppColors.dark;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.editorTitle)),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SectionHeader(
-              icon: Icons.edit_note,
-              title: context.l10n.editorCompose,
+    final content = SingleChildScrollView(
+      padding: EdgeInsets.all(widget.embedded ? 8 : 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(
+            icon: Icons.edit_note,
+            title: context.l10n.editorCompose,
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<int>(
+                    isExpanded: true,
+                    initialValue: _type,
+                    mouseCursor: WidgetStateMouseCursor.clickable,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.editorMessageType,
+                      isDense: true,
+                    ),
+                    items: kEditorTypeLabels.keys
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(
+                              editorMessageTypeLabel(t, context.l10n),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (t) {
+                      if (t == null) return;
+                      setState(() => _type = t);
+                      _recreateControllers();
+                      _rebuild();
+                    },
+                  ),
+                  if (_isBinaryType) ...[
+                    const SizedBox(height: 8),
+                    SearchAnchor(
+                      key: ValueKey('asm-picker-$_type'),
+                      builder: (context, controller) {
+                        final locked = _lockedPreset;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => controller.openView(),
+                          child: InputDecorator(
+                            isEmpty: false,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.editorAsmPreset,
+                              isDense: true,
+                              suffixIcon: const Icon(
+                                Icons.arrow_drop_down,
+                                size: 20,
+                              ),
+                            ),
+                            child: locked == null
+                                ? Text(context.l10n.editorAsmPresetManual)
+                                : Text(
+                                    '${_asmShortKey(locked)} · ${locked.name}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                          ),
+                        );
+                      },
+                      suggestionsBuilder: (context, controller) {
+                        final query = controller.text.trim().toLowerCase();
+                        final suggestions = <Widget>[];
+                        suggestions.add(
+                          ListTile(
+                            dense: true,
+                            leading: const Icon(Icons.edit_outlined, size: 18),
+                            title: Text(context.l10n.editorAsmPresetManual),
+                            onTap: () {
+                              setState(() => _lockedPreset = null);
+                              controller.closeView('');
+                              _rebuild();
+                            },
+                          ),
+                        );
+                        for (final asm in kAsmFormats) {
+                          if (!asm.validFor(_type)) continue;
+                          final label = '${_asmShortKey(asm)} · ${asm.name}';
+                          if (query.isNotEmpty &&
+                              !label.toLowerCase().contains(query)) {
+                            continue;
+                          }
+                          suggestions.add(
+                            ListTile(
+                              dense: true,
+                              leading: const Icon(Icons.apps, size: 18),
+                              title: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: asm.registrant == null
+                                  ? null
+                                  : Text(
+                                      asm.registrant!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _stateBadge(asm),
+                                  if (asm.notToBeUsedAfter != null)
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 4),
+                                      child: Text(
+                                        asm.notToBeUsedAfter!,
+                                        style: const TextStyle(fontSize: 10),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              onTap: () {
+                                _selectAsm(asm);
+                                controller.closeView(_asmKey(asm));
+                              },
+                            ),
+                          );
+                        }
+                        return suggestions;
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final spec in specs)
+                        if (_showSpecField(spec))
+                          SizedBox(
+                            width: 170,
+                            child: TextField(
+                              controller: _controllers[spec.key],
+                              onChanged: (_) => _rebuild(),
+                              keyboardType: spec.kind == FieldKind.decimal
+                                  ? const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    )
+                                  : TextInputType.text,
+                              decoration: InputDecoration(
+                                labelText: editorFieldLabel(
+                                  context.l10n,
+                                  spec.label,
+                                ),
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                    ],
+                  ),
+                  if (_asm != null && _asm!.hasLayout) ...[
+                    const SizedBox(height: 8),
+                    SegmentedButton<EditorDataSource>(
+                      segments: [
+                        ButtonSegment(
+                          value: EditorDataSource.raw,
+                          label: Text(context.l10n.editorDataSourceRaw),
+                          icon: const Icon(Icons.data_object, size: 16),
+                        ),
+                        ButtonSegment(
+                          value: EditorDataSource.asm,
+                          label: Text(context.l10n.editorDataSourceAsm),
+                          icon: const Icon(Icons.apps, size: 16),
+                        ),
+                      ],
+                      selected: {_dataSource},
+                      showSelectedIcon: false,
+                      onSelectionChanged: (s) {
+                        setState(() => _dataSource = s.first);
+                        _rebuild();
+                      },
+                    ),
+                  ],
+                ],
+              ),
             ),
+          ),
+          if (_asm != null && !_asm!.hasLayout)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 18, color: scheme.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        context.l10n.asmLayoutUnknown(_asm!.name),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (_asm != null &&
+              _asm!.hasLayout &&
+              _dataSource == EditorDataSource.asm)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    DropdownButtonFormField<int>(
-                      initialValue: _type,
-                      mouseCursor: WidgetStateMouseCursor.clickable,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.editorMessageType,
-                        isDense: true,
-                      ),
-                      items: kEditorTypeLabels.keys
-                          .map(
-                            (t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(
-                                editorMessageTypeLabel(t, context.l10n),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (t) {
-                        if (t == null) return;
-                        setState(() => _type = t);
-                        _recreateControllers();
-                        _rebuild();
-                      },
+                    Row(
+                      children: [
+                        Icon(Icons.apps, size: 18, color: scheme.primary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            context.l10n.editorAsmDetected(_asm!.name),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        _stateBadge(_asm!),
+                      ],
                     ),
-                    if (_isBinaryType) ...[
-                      const SizedBox(height: 8),
-                      SearchAnchor(
-                        key: ValueKey('asm-picker-$_type'),
-                        builder: (context, controller) {
-                          final locked = _lockedPreset;
-                          return InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () => controller.openView(),
-                            child: InputDecorator(
-                              isEmpty: false,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.editorAsmPreset,
-                                isDense: true,
-                                suffixIcon: const Icon(
-                                  Icons.arrow_drop_down,
-                                  size: 20,
-                                ),
-                              ),
-                              child: locked == null
-                                  ? Text(context.l10n.editorAsmPresetManual)
-                                  : Text(
-                                      '${_asmShortKey(locked)} · ${locked.name}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                            ),
-                          );
-                        },
-                        suggestionsBuilder: (context, controller) {
-                          final query = controller.text.trim().toLowerCase();
-                          final suggestions = <Widget>[];
-                          suggestions.add(
-                            ListTile(
-                              dense: true,
-                              leading: const Icon(
-                                Icons.edit_outlined,
-                                size: 18,
-                              ),
-                              title: Text(context.l10n.editorAsmPresetManual),
-                              onTap: () {
-                                setState(() => _lockedPreset = null);
-                                controller.closeView('');
-                                _rebuild();
-                              },
-                            ),
-                          );
-                          for (final asm in kAsmFormats) {
-                            if (!asm.validFor(_type)) continue;
-                            final label = '${_asmShortKey(asm)} · ${asm.name}';
-                            if (query.isNotEmpty &&
-                                !label.toLowerCase().contains(query)) {
-                              continue;
-                            }
-                            suggestions.add(
-                              ListTile(
-                                dense: true,
-                                leading: const Icon(Icons.apps, size: 18),
-                                title: Text(
-                                  label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                subtitle: asm.registrant == null
-                                    ? null
-                                    : Text(
-                                        asm.registrant!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 11),
-                                      ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _stateBadge(asm),
-                                    if (asm.notToBeUsedAfter != null)
-                                      Padding(
-                                        padding: const EdgeInsets.only(left: 4),
-                                        child: Text(
-                                          asm.notToBeUsedAfter!,
-                                          style: const TextStyle(fontSize: 10),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                onTap: () {
-                                  _selectAsm(asm);
-                                  controller.closeView(_asmKey(asm));
-                                },
-                              ),
-                            );
-                          }
-                          return suggestions;
-                        },
+                    if (_asm!.registrant != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        _asm!.registrant!,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                    if (_asm!.deprecatedSince != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l10n.asmDeprecatedSince(_asm!.deprecatedSince!),
+                        style: TextStyle(fontSize: 11, color: appColors.danger),
                       ),
                     ],
                     const SizedBox(height: 8),
@@ -392,299 +511,185 @@ class _AisEditorPageState extends State<AisEditorPage> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final spec in specs)
-                          if (_showSpecField(spec))
-                            SizedBox(
-                              width: 170,
-                              child: TextField(
-                                controller: _controllers[spec.key],
-                                onChanged: (_) => _rebuild(),
-                                keyboardType: spec.kind == FieldKind.decimal
-                                    ? const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      )
-                                    : TextInputType.text,
-                                decoration: InputDecoration(
-                                  labelText: editorFieldLabel(
-                                    context.l10n,
-                                    spec.label,
-                                  ),
-                                  isDense: true,
+                        for (final spec in asmFieldsFor(_asm!))
+                          SizedBox(
+                            width: 170,
+                            child: TextField(
+                              controller: _controllers[spec.key],
+                              onChanged: (_) => _rebuild(),
+                              keyboardType: spec.kind == FieldKind.decimal
+                                  ? const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    )
+                                  : TextInputType.text,
+                              decoration: InputDecoration(
+                                labelText: editorFieldLabel(
+                                  context.l10n,
+                                  spec.label,
                                 ),
+                                isDense: true,
                               ),
                             ),
+                          ),
                       ],
                     ),
-                    if (_asm != null && _asm!.hasLayout) ...[
-                      const SizedBox(height: 8),
-                      SegmentedButton<EditorDataSource>(
-                        segments: [
-                          ButtonSegment(
-                            value: EditorDataSource.raw,
-                            label: Text(context.l10n.editorDataSourceRaw),
-                            icon: const Icon(Icons.data_object, size: 16),
-                          ),
-                          ButtonSegment(
-                            value: EditorDataSource.asm,
-                            label: Text(context.l10n.editorDataSourceAsm),
-                            icon: const Icon(Icons.apps, size: 16),
-                          ),
-                        ],
-                        selected: {_dataSource},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (s) {
-                          setState(() => _dataSource = s.first);
-                          _rebuild();
-                        },
-                      ),
-                    ],
                   ],
                 ),
               ),
             ),
-            if (_asm != null && !_asm!.hasLayout)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
+          const SizedBox(height: 12),
+          SectionHeader(
+            icon: Icons.settings_input_antenna,
+            title: context.l10n.editorAddTagBlock,
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(Icons.info_outline, size: 18, color: scheme.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.l10n.asmLayoutUnknown(_asm!.name),
+                      SizedBox(
+                        width: 160,
+                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: _talker,
+                          mouseCursor: WidgetStateMouseCursor.clickable,
+                          decoration: InputDecoration(
+                            labelText: context.l10n.simTalkerId,
+                            isDense: true,
+                          ),
+                          items: [
+                            for (final t in kSimTalkers)
+                              DropdownMenuItem(value: t, child: Text(t)),
+                          ],
+                          onChanged: (t) {
+                            if (t == null) return;
+                            setState(() => _talker = t);
+                            _rebuild();
+                          },
+                        ),
+                      ),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: Text(
+                          context.l10n.editorAddTagBlock,
                           style: const TextStyle(fontSize: 12),
                         ),
+                        value: _nmea4Tags,
+                        onChanged: (v) {
+                          setState(() => _nmea4Tags = v);
+                          _rebuild();
+                        },
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            if (_asm != null &&
-                _asm!.hasLayout &&
-                _dataSource == EditorDataSource.asm)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.apps, size: 18, color: scheme.primary),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              context.l10n.editorAsmDetected(_asm!.name),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+                      if (_nmea4Tags)
+                        SizedBox(
+                          width: 160,
+                          child: TextField(
+                            controller: _tagSourceC,
+                            decoration: InputDecoration(
+                              labelText: context.l10n.editorSourceId,
+                              isDense: true,
                             ),
-                          ),
-                          _stateBadge(_asm!),
-                        ],
-                      ),
-                      if (_asm!.registrant != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          _asm!.registrant!,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.onSurfaceVariant,
+                            onChanged: (_) => _rebuild(),
                           ),
                         ),
-                      ],
-                      if (_asm!.deprecatedSince != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          context.l10n.asmDeprecatedSince(
-                            _asm!.deprecatedSince!,
-                          ),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: appColors.danger,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final spec in asmFieldsFor(_asm!))
-                            SizedBox(
-                              width: 170,
-                              child: TextField(
-                                controller: _controllers[spec.key],
-                                onChanged: (_) => _rebuild(),
-                                keyboardType: spec.kind == FieldKind.decimal
-                                    ? const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      )
-                                    : TextInputType.text,
-                                decoration: InputDecoration(
-                                  labelText: editorFieldLabel(
-                                    context.l10n,
-                                    spec.label,
-                                  ),
-                                  isDense: true,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
                     ],
                   ),
-                ),
+                ],
               ),
-            const SizedBox(height: 12),
-            SectionHeader(
-              icon: Icons.settings_input_antenna,
-              title: context.l10n.editorAddTagBlock,
             ),
+          ),
+          const SizedBox(height: 12),
+          onboardingStep(
+            context,
+            OnboardingStep.editorInject,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                HoverTooltip(
+                  message: context.l10n.tooltipEditorAddToMap,
+                  child: FilledButton.icon(
+                    onPressed: _sentence == null ? null : _inject,
+                    icon: const Icon(Icons.map),
+                    label: Text(context.l10n.editorAddToMap),
+                  ),
+                ),
+                HoverTooltip(
+                  message: context.l10n.tooltipEditorSimulate,
+                  // Works even while the forwarder is stopped: the log, the
+                  // statistics and the map are fed locally, only the
+                  // forwarding needs connected targets.
+                  child: FilledButton.icon(
+                    onPressed:
+                        _sentence == null || widget.onSimulateReception == null
+                        ? null
+                        : _simulateReception,
+                    icon: const Icon(Icons.send),
+                    label: Text(context.l10n.editorSimulateReception),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          onboardingStep(
+            context,
+            OnboardingStep.editorCompose,
             Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    Row(
                       children: [
-                        SizedBox(
-                          width: 160,
-                          child: DropdownButtonFormField<String>(
-                            initialValue: _talker,
-                            mouseCursor: WidgetStateMouseCursor.clickable,
-                            decoration: InputDecoration(
-                              labelText: context.l10n.simTalkerId,
-                              isDense: true,
-                            ),
-                            items: [
-                              for (final t in kSimTalkers)
-                                DropdownMenuItem(value: t, child: Text(t)),
-                            ],
-                            onChanged: (t) {
-                              if (t == null) return;
-                              setState(() => _talker = t);
-                              _rebuild();
-                            },
-                          ),
+                        Text(
+                          context.l10n.editorPreview,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          dense: true,
-                          title: Text(
-                            context.l10n.editorAddTagBlock,
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                          value: _nmea4Tags,
-                          onChanged: (v) {
-                            setState(() => _nmea4Tags = v);
-                            _rebuild();
-                          },
+                        const Spacer(),
+                        CopyIconButton(
+                          text: _sentence ?? '',
+                          message: context.l10n.editorNmeaCopied,
+                          padding: EdgeInsets.zero,
                         ),
-                        if (_nmea4Tags)
-                          SizedBox(
-                            width: 160,
-                            child: TextField(
-                              controller: _tagSourceC,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.editorSourceId,
-                                isDense: true,
-                              ),
-                              onChanged: (_) => _rebuild(),
-                            ),
-                          ),
                       ],
                     ),
+                    const SizedBox(height: 4),
+                    SelectableText(
+                      _sentence ?? _error ?? '',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    if (_error != null)
+                      Text(
+                        _error!,
+                        style: const TextStyle(color: Colors.redAccent),
+                      ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            onboardingStep(
-              context,
-              OnboardingStep.editorInject,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  HoverTooltip(
-                    message: context.l10n.tooltipEditorAddToMap,
-                    child: FilledButton.icon(
-                      onPressed: _sentence == null ? null : _inject,
-                      icon: const Icon(Icons.map),
-                      label: Text(context.l10n.editorAddToMap),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  HoverTooltip(
-                    message: context.l10n.tooltipEditorSimulate,
-                    // Works even while the forwarder is stopped: the log, the
-                    // statistics and the map are fed locally, only the
-                    // forwarding needs connected targets.
-                    child: FilledButton.icon(
-                      onPressed:
-                          _sentence == null ||
-                              widget.onSimulateReception == null
-                          ? null
-                          : _simulateReception,
-                      icon: const Icon(Icons.send),
-                      label: Text(context.l10n.editorSimulateReception),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            onboardingStep(
-              context,
-              OnboardingStep.editorCompose,
-              Card(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            context.l10n.editorPreview,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          const Spacer(),
-                          CopyIconButton(
-                            text: _sentence ?? '',
-                            message: context.l10n.editorNmeaCopied,
-                            padding: EdgeInsets.zero,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      SelectableText(
-                        _sentence ?? _error ?? '',
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      if (_error != null)
-                        Text(
-                          _error!,
-                          style: const TextStyle(color: Colors.redAccent),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+    if (widget.embedded) return content;
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.editorTitle)),
+      body: content,
     );
   }
 }

@@ -20,6 +20,7 @@ class SettingsBackup {
   final String? localeCode;
   final String basemapId;
   final bool alwaysOnTop;
+  final bool keepInTray;
   final bool mapClusterEnabled;
   final bool sendToMap;
   final bool decodeEnabled;
@@ -46,6 +47,7 @@ class SettingsBackup {
     required this.localeCode,
     required this.basemapId,
     required this.alwaysOnTop,
+    required this.keepInTray,
     required this.mapClusterEnabled,
     required this.sendToMap,
     required this.decodeEnabled,
@@ -77,6 +79,7 @@ class SettingsBackup {
       localeCode: s.localeCode,
       basemapId: s.basemapId,
       alwaysOnTop: s.alwaysOnTop,
+      keepInTray: s.keepInTray,
       mapClusterEnabled: s.mapClusterEnabled,
       sendToMap: s.sendToMap,
       decodeEnabled: s.decodeEnabled,
@@ -108,6 +111,7 @@ class SettingsBackup {
       'localeCode': localeCode,
       'basemapId': basemapId,
       'alwaysOnTop': alwaysOnTop,
+      'keepInTrayOnClose': keepInTray,
       'mapClusterEnabled': mapClusterEnabled,
       'sendToMap': sendToMap,
       'decodeEnabled': decodeEnabled,
@@ -264,6 +268,7 @@ class SettingsBackup {
       localeCode: rawLocale as String?,
       basemapId: read<String>('basemapId', ''),
       alwaysOnTop: read<bool>('alwaysOnTop', false),
+      keepInTray: read<bool>('keepInTrayOnClose', false),
       mapClusterEnabled: read<bool>('mapClusterEnabled', true),
       sendToMap: read<bool>('sendToMap', false),
       decodeEnabled: read<bool>('decodeEnabled', true),
@@ -291,6 +296,7 @@ class SettingsBackup {
     s.localeCode = localeCode;
     s.basemapId = basemapId;
     s.alwaysOnTop = alwaysOnTop;
+    s.keepInTray = keepInTray;
     s.mapClusterEnabled = mapClusterEnabled;
     s.sendToMap = sendToMap;
     s.decodeEnabled = decodeEnabled;

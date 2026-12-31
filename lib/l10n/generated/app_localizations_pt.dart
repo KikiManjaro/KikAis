@@ -4074,4 +4074,166 @@ class AppLocalizationsPt extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'Modo mini sempre visível (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Expandir para a janela completa';
+
+  @override
+  String get tooltipMiniMinimize => 'Minimizar';
+
+  @override
+  String get tooltipMiniCommands => 'Comandos (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Embarcação, aba, ferramenta, ação...';
+
+  @override
+  String get miniCommandsEmpty => 'Nenhum comando correspondente';
+
+  @override
+  String get miniNotPinned => 'Não fixado';
+
+  @override
+  String get miniFollow => 'Seguir';
+
+  @override
+  String get miniUnfollow => 'Parar de seguir';
+
+  @override
+  String get miniNoVessels => 'Nenhuma embarcação no mapa';
+
+  @override
+  String get miniSources => 'Fontes';
+
+  @override
+  String get miniLastFrame => 'Última trama';
+
+  @override
+  String get miniNoFrame => 'Nenhuma trama recebida ainda';
+
+  @override
+  String get miniDestinations => 'Destinos';
+
+  @override
+  String get miniNoDestinations => 'Nenhum destino configurado';
+
+  @override
+  String get miniQuickDecodeHint => 'Cole uma frase NMEA...';
+
+  @override
+  String get miniDecode => 'Decodificar';
+
+  @override
+  String get miniDecodeInvalid => 'Frase NMEA não decodificável';
+
+  @override
+  String get miniDecodeFragment =>
+      'Frase multiparte: abra o decodificador completo';
+
+  @override
+  String get miniOpenFull => 'Abrir em vista completa';
+
+  @override
+  String get miniVessels => 'Embarcações';
+
+  @override
+  String get miniSimulationStart => 'Iniciar simulação';
+
+  @override
+  String get miniSimulationStop => 'Parar simulação';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Inicie a receção para executar a simulação';
+
+  @override
+  String get miniEditorPickType => 'Compor uma mensagem';
+
+  @override
+  String get miniEditorOpen => 'Abrir o editor';
+
+  @override
+  String get miniDocsNoMatch => 'Nenhum capítulo encontrado';
+
+  @override
+  String get onboardingMiniTitle => 'Modo mini';
+
+  @override
+  String get onboardingMiniBody =>
+      'Mantenha o KikAis acima das outras janelas num painel compacto. Troque de aba, siga uma embarcação, pause a receção ou abra a paleta de comandos com Ctrl+K. Expanda a qualquer momento para voltar à mesma aba.';
+
+  @override
+  String get miniForwardingOff => 'Encaminhamento parado';
+
+  @override
+  String get miniBackTooltip => 'Voltar';
+
+  @override
+  String get miniMoreTooltip => 'Mais ações';
+
+  @override
+  String get paletteSuggestions => 'Sugestões';
+
+  @override
+  String get paletteRecent => 'Recentes';
+
+  @override
+  String get paletteNavigation => 'Navegação';
+
+  @override
+  String get paletteActions => 'Ações';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ navegar · Enter abrir · Ctrl+Enter abrir completo · Esc fechar';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Receção ativa';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Receção parada';
+
+  @override
+  String get trayShow => 'Mostrar KikAis';
+
+  @override
+  String get trayStartReception => 'Iniciar receção';
+
+  @override
+  String get trayStopReception => 'Parar receção';
+
+  @override
+  String get trayAlwaysOnTop => 'Sempre visível';
+
+  @override
+  String get trayQuit => 'Sair do KikAis';
+
+  @override
+  String get trayHide => 'Ocultar na área de notificação';
+
+  @override
+  String get trayHintHidden =>
+      'O KikAis continua em execução na área de notificação';
+
+  @override
+  String get menuLanguage => 'Idioma';
+
+  @override
+  String get menuTheme => 'Tema';
+
+  @override
+  String get menuBackup => 'Guardar definições';
+
+  @override
+  String get settingsKeepInTray => 'Manter na área de notificação ao fechar';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'O KikAis continua em execução na área de notificação ao fechar a janela. Use Sair no menu para encerrar.';
+
+  @override
+  String get menuKeepInTray => 'Ficar no tray ao fechar';
 }

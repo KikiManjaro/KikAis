@@ -4080,4 +4080,166 @@ class AppLocalizationsFr extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => 'Mode mini toujours au-dessus (Ctrl+Maj+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Agrandir en fenêtre complète';
+
+  @override
+  String get tooltipMiniMinimize => 'Réduire dans la barre des tâches';
+
+  @override
+  String get tooltipMiniCommands => 'Commandes (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Navire, onglet, outil, action...';
+
+  @override
+  String get miniCommandsEmpty => 'Aucune commande correspondante';
+
+  @override
+  String get miniNotPinned => 'Non épinglé';
+
+  @override
+  String get miniFollow => 'Suivre';
+
+  @override
+  String get miniUnfollow => 'Ne plus suivre';
+
+  @override
+  String get miniNoVessels => 'Aucun navire sur la carte';
+
+  @override
+  String get miniSources => 'Sources';
+
+  @override
+  String get miniLastFrame => 'Dernière trame';
+
+  @override
+  String get miniNoFrame => 'Aucune trame reçue';
+
+  @override
+  String get miniDestinations => 'Destinations';
+
+  @override
+  String get miniNoDestinations => 'Aucune destination configurée';
+
+  @override
+  String get miniQuickDecodeHint => 'Coller une phrase NMEA...';
+
+  @override
+  String get miniDecode => 'Décoder';
+
+  @override
+  String get miniDecodeInvalid => 'Phrase NMEA non décodable';
+
+  @override
+  String get miniDecodeFragment =>
+      'Phrase multipartie : ouvrir le décodeur complet';
+
+  @override
+  String get miniOpenFull => 'Ouvrir en plein';
+
+  @override
+  String get miniVessels => 'Navires';
+
+  @override
+  String get miniSimulationStart => 'Démarrer la simulation';
+
+  @override
+  String get miniSimulationStop => 'Arrêter la simulation';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Démarrer la réception pour lancer la simulation';
+
+  @override
+  String get miniEditorPickType => 'Composer un message';
+
+  @override
+  String get miniEditorOpen => 'Ouvrir l\'éditeur';
+
+  @override
+  String get miniDocsNoMatch => 'Aucun chapitre trouvé';
+
+  @override
+  String get onboardingMiniTitle => 'Mode mini';
+
+  @override
+  String get onboardingMiniBody =>
+      'Garder KikAis au-dessus des autres fenêtres dans un tableau de bord compact. Changez d\'onglet, suivez un navire, mettez la réception en pause ou ouvrez la palette avec Ctrl+K. Agrandissez à tout moment pour retrouver le même onglet.';
+
+  @override
+  String get miniForwardingOff => 'Diffusion arrêtée';
+
+  @override
+  String get miniBackTooltip => 'Retour';
+
+  @override
+  String get miniMoreTooltip => 'Plus d\'actions';
+
+  @override
+  String get paletteSuggestions => 'Suggestions';
+
+  @override
+  String get paletteRecent => 'Récents';
+
+  @override
+  String get paletteNavigation => 'Navigation';
+
+  @override
+  String get paletteActions => 'Actions';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ naviguer · Entrée ouvrir · Ctrl+Entrée ouvrir en plein · Échap fermer';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Réception active';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Réception arrêtée';
+
+  @override
+  String get trayShow => 'Afficher KikAis';
+
+  @override
+  String get trayStartReception => 'Démarrer la réception';
+
+  @override
+  String get trayStopReception => 'Arrêter la réception';
+
+  @override
+  String get trayAlwaysOnTop => 'Toujours au-dessus';
+
+  @override
+  String get trayQuit => 'Quitter KikAis';
+
+  @override
+  String get trayHide => 'Masquer dans la zone de notification';
+
+  @override
+  String get trayHintHidden => 'KikAis continue dans la zone de notification';
+
+  @override
+  String get menuLanguage => 'Langue';
+
+  @override
+  String get menuTheme => 'Thème';
+
+  @override
+  String get menuBackup => 'Sauvegarder les réglages';
+
+  @override
+  String get settingsKeepInTray =>
+      'Garder dans la zone de notification à la fermeture';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'KikAis continue dans la zone de notification quand la fenêtre est fermée. Utilisez Quitter dans le menu du tray pour l\'arrêter.';
+
+  @override
+  String get menuKeepInTray => 'Rester dans le tray à la fermeture';
 }

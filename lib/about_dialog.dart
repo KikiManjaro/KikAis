@@ -98,7 +98,7 @@ class AboutKikAisDialog extends StatelessWidget {
     final l10n = context.l10n;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: const EdgeInsets.all(8),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ConstrainedBox(
@@ -144,68 +144,86 @@ class AboutKikAisDialog extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 18,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      l10n.aboutVersion,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              l10n.aboutVersion,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              'v${baseVersion(version)}',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      'v${baseVersion(version)}',
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Divider(height: 1, color: scheme.outlineVariant),
+                    ListTile(
+                      leading: Icon(Icons.history, color: scheme.primary),
+                      title: Text(l10n.changelogAllTitle),
+                      trailing: const Icon(Icons.chevron_right, size: 20),
+                      onTap: () => _openChangelog(context),
                     ),
+                    ListTile(
+                      leading: Icon(
+                        Icons.description_outlined,
+                        color: scheme.primary,
+                      ),
+                      title: Text(l10n.aboutLicenses),
+                      trailing: const Icon(Icons.chevron_right, size: 20),
+                      onTap: () => _openLicenses(context),
+                    ),
+                    ListTile(
+                      leading: Icon(
+                        Icons.policy_outlined,
+                        color: scheme.primary,
+                      ),
+                      title: Text(l10n.aboutThirdPartyNotices),
+                      trailing: const Icon(Icons.chevron_right, size: 20),
+                      onTap: () => _openNotices(context),
+                    ),
+                    ListTile(
+                      leading: Icon(
+                        Icons.favorite_outline,
+                        color: scheme.primary,
+                      ),
+                      title: Text(l10n.aboutCredits),
+                      trailing: const Icon(Icons.chevron_right, size: 20),
+                      onTap: () => _openCredits(context),
+                    ),
+                    const SizedBox(height: 2),
                   ],
                 ),
               ),
             ),
-            Divider(height: 1, color: scheme.outlineVariant),
-            ListTile(
-              leading: Icon(Icons.history, color: scheme.primary),
-              title: Text(l10n.changelogAllTitle),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => _openChangelog(context),
-            ),
-            ListTile(
-              leading: Icon(Icons.description_outlined, color: scheme.primary),
-              title: Text(l10n.aboutLicenses),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => _openLicenses(context),
-            ),
-            ListTile(
-              leading: Icon(Icons.policy_outlined, color: scheme.primary),
-              title: Text(l10n.aboutThirdPartyNotices),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => _openNotices(context),
-            ),
-            ListTile(
-              leading: Icon(Icons.favorite_outline, color: scheme.primary),
-              title: Text(l10n.aboutCredits),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: () => _openCredits(context),
-            ),
-            const SizedBox(height: 2),
             Divider(height: 1, color: scheme.outlineVariant),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -238,7 +256,7 @@ class _TextDocumentDialog extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: const EdgeInsets.all(8),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ConstrainedBox(

@@ -21,6 +21,18 @@ import 'window_always_on_top.dart';
 
 const _appcastUrl = 'https://kikimanjaro.github.io/KikAis/appcast.xml';
 
+void _scheduleStartupRepaints() {
+  void request() => WidgetsBinding.instance.scheduleFrame();
+  request();
+  for (final delay in const [
+    Duration(milliseconds: 200),
+    Duration(milliseconds: 800),
+    Duration(seconds: 2),
+  ]) {
+    Timer(delay, request);
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -82,6 +94,10 @@ Future<void> main() async {
     appWindow.alignment = Alignment.center;
     appWindow.title = 'KikAis';
     appWindow.show();
+    // The first frame was rasterized before the final size and show; under
+    // Impeller debug runs a missed present after that resize leaves the
+    // window white until the next frame. Ask for a few early composites.
+    _scheduleStartupRepaints();
     if (settings.alwaysOnTop) {
       WindowAlwaysOnTop.setPinned(true);
     }
@@ -115,6 +131,9 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: buildAppTheme(appTheme),
       themeMode: ThemeMode.light,
+      // Rebuilding the whole desktop tree for every animation tick makes a
+      // theme change feel like a freeze; apply it in one frame instead.
+      themeAnimationDuration: Duration.zero,
       home: SwipperUi(version: version, changelogPrompt: changelogPrompt),
     );
   }

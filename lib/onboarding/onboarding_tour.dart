@@ -25,6 +25,7 @@ enum OnboardingDialog { none, addSource, mapFilters, sendDestination }
 /// before the step is measured and closed when leaving it.
 enum OnboardingStep {
   intro(0),
+  miniMode(0),
   tabs(0),
   workflow(0),
   simulationFeed(0),
@@ -59,6 +60,7 @@ enum OnboardingStep {
 
   String title(AppLocalizations l10n) => switch (this) {
     OnboardingStep.intro => l10n.onboardingIntroTitle,
+    OnboardingStep.miniMode => l10n.onboardingMiniTitle,
     OnboardingStep.tabs => l10n.onboardingTabsTitle,
     OnboardingStep.workflow => l10n.onboardingWorkflowTitle,
     OnboardingStep.simulationFeed => l10n.onboardingSimulationTitle,
@@ -86,6 +88,7 @@ enum OnboardingStep {
 
   String body(AppLocalizations l10n) => switch (this) {
     OnboardingStep.intro => l10n.onboardingIntroBody,
+    OnboardingStep.miniMode => l10n.onboardingMiniBody,
     OnboardingStep.tabs => l10n.onboardingTabsBody,
     OnboardingStep.workflow => l10n.onboardingWorkflowBody,
     OnboardingStep.simulationFeed => l10n.onboardingSimulationBody,
@@ -271,7 +274,9 @@ class OnboardingController extends ChangeNotifier {
   /// must not put a drag strip over it, or the tooltip buttons become
   /// unreachable.
   bool get isTitleBarStep =>
-      current == OnboardingStep.intro || current == OnboardingStep.replayTour;
+      current == OnboardingStep.intro ||
+      current == OnboardingStep.miniMode ||
+      current == OnboardingStep.replayTour;
 
   /// Starts (or restarts) the tour from the first step.
   Future<void> start() async {

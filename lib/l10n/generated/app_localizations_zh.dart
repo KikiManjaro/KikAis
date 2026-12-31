@@ -3882,4 +3882,161 @@ class AppLocalizationsZh extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode => '迷你置顶模式（Ctrl+Shift+M）';
+
+  @override
+  String get tooltipMiniExpand => '展开为完整窗口';
+
+  @override
+  String get tooltipMiniMinimize => '最小化';
+
+  @override
+  String get tooltipMiniCommands => '命令（Ctrl+K）';
+
+  @override
+  String get miniCommandsHint => '船舶、标签页、工具、操作...';
+
+  @override
+  String get miniCommandsEmpty => '没有匹配的命令';
+
+  @override
+  String get miniNotPinned => '未置顶';
+
+  @override
+  String get miniFollow => '跟随';
+
+  @override
+  String get miniUnfollow => '停止跟随';
+
+  @override
+  String get miniNoVessels => '地图上没有船舶';
+
+  @override
+  String get miniSources => '来源';
+
+  @override
+  String get miniLastFrame => '最后一帧';
+
+  @override
+  String get miniNoFrame => '尚未收到帧';
+
+  @override
+  String get miniDestinations => '目标';
+
+  @override
+  String get miniNoDestinations => '未配置目标';
+
+  @override
+  String get miniQuickDecodeHint => '粘贴 NMEA 语句...';
+
+  @override
+  String get miniDecode => '解码';
+
+  @override
+  String get miniDecodeInvalid => '无法解码的 NMEA 语句';
+
+  @override
+  String get miniDecodeFragment => '多段语句：请打开完整解码器';
+
+  @override
+  String get miniOpenFull => '打开完整视图';
+
+  @override
+  String get miniVessels => '船舶';
+
+  @override
+  String get miniSimulationStart => '开始模拟';
+
+  @override
+  String get miniSimulationStop => '停止模拟';
+
+  @override
+  String get miniSimulationNeedsReception => '请先开始接收以运行模拟';
+
+  @override
+  String get miniEditorPickType => '编写消息';
+
+  @override
+  String get miniEditorOpen => '打开编辑器';
+
+  @override
+  String get miniDocsNoMatch => '未找到章节';
+
+  @override
+  String get onboardingMiniTitle => '迷你模式';
+
+  @override
+  String get onboardingMiniBody =>
+      '将 KikAis 以紧凑面板置顶显示。切换标签页、跟随船舶、暂停接收，或用 Ctrl+K 打开命令面板。随时展开即可回到同一标签页。';
+
+  @override
+  String get miniForwardingOff => '转发已停止';
+
+  @override
+  String get miniBackTooltip => '返回';
+
+  @override
+  String get miniMoreTooltip => '更多操作';
+
+  @override
+  String get paletteSuggestions => '建议';
+
+  @override
+  String get paletteRecent => '最近';
+
+  @override
+  String get paletteNavigation => '导航';
+
+  @override
+  String get paletteActions => '操作';
+
+  @override
+  String get miniPaletteFooter => '↑↓ 导航 · Enter 打开 · Ctrl+Enter 完整打开 · Esc 关闭';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · 接收中';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · 接收已停止';
+
+  @override
+  String get trayShow => '显示 KikAis';
+
+  @override
+  String get trayStartReception => '开始接收';
+
+  @override
+  String get trayStopReception => '停止接收';
+
+  @override
+  String get trayAlwaysOnTop => '始终置顶';
+
+  @override
+  String get trayQuit => '退出 KikAis';
+
+  @override
+  String get trayHide => '隐藏到通知区域';
+
+  @override
+  String get trayHintHidden => 'KikAis 仍在通知区域运行';
+
+  @override
+  String get menuLanguage => '语言';
+
+  @override
+  String get menuTheme => '主题';
+
+  @override
+  String get menuBackup => '备份设置';
+
+  @override
+  String get settingsKeepInTray => '关闭时保留在通知区域';
+
+  @override
+  String get settingsKeepInTrayHint => '关闭窗口后 KikAis 继续在系统托盘运行。请在托盘菜单中退出。';
+
+  @override
+  String get menuKeepInTray => '关闭后保留在托盘';
 }

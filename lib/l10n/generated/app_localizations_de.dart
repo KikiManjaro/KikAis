@@ -4072,4 +4072,166 @@ class AppLocalizationsDe extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode =>
+      'Mini-Modus immer im Vordergrund (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Zum vollständigen Fenster vergrößern';
+
+  @override
+  String get tooltipMiniMinimize => 'Minimieren';
+
+  @override
+  String get tooltipMiniCommands => 'Befehle (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Schiff, Tab, Werkzeug, Aktion...';
+
+  @override
+  String get miniCommandsEmpty => 'Kein passender Befehl';
+
+  @override
+  String get miniNotPinned => 'Nicht angeheftet';
+
+  @override
+  String get miniFollow => 'Folgen';
+
+  @override
+  String get miniUnfollow => 'Nicht mehr folgen';
+
+  @override
+  String get miniNoVessels => 'Kein Schiff auf der Karte';
+
+  @override
+  String get miniSources => 'Quellen';
+
+  @override
+  String get miniLastFrame => 'Letzter Frame';
+
+  @override
+  String get miniNoFrame => 'Noch kein Frame empfangen';
+
+  @override
+  String get miniDestinations => 'Ziele';
+
+  @override
+  String get miniNoDestinations => 'Kein Ziel konfiguriert';
+
+  @override
+  String get miniQuickDecodeHint => 'NMEA-Satz einfügen...';
+
+  @override
+  String get miniDecode => 'Dekodieren';
+
+  @override
+  String get miniDecodeInvalid => 'Nicht dekodierbarer NMEA-Satz';
+
+  @override
+  String get miniDecodeFragment =>
+      'Mehrteiliger Satz: vollständigen Decoder öffnen';
+
+  @override
+  String get miniOpenFull => 'In Vollansicht öffnen';
+
+  @override
+  String get miniVessels => 'Schiffe';
+
+  @override
+  String get miniSimulationStart => 'Simulation starten';
+
+  @override
+  String get miniSimulationStop => 'Simulation stoppen';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Empfang starten, um die Simulation auszuführen';
+
+  @override
+  String get miniEditorPickType => 'Nachricht verfassen';
+
+  @override
+  String get miniEditorOpen => 'Editor öffnen';
+
+  @override
+  String get miniDocsNoMatch => 'Kein Kapitel gefunden';
+
+  @override
+  String get onboardingMiniTitle => 'Mini-Modus';
+
+  @override
+  String get onboardingMiniBody =>
+      'KikAis in einem kompakten Dashboard über anderen Fenstern halten. Tabs wechseln, einem Schiff folgen, den Empfang pausieren oder mit Ctrl+K die Befehlspalette öffnen. Jederzeit vergrößern, um denselben Tab wiederzufinden.';
+
+  @override
+  String get miniForwardingOff => 'Weiterleitung gestoppt';
+
+  @override
+  String get miniBackTooltip => 'Zurück';
+
+  @override
+  String get miniMoreTooltip => 'Weitere Aktionen';
+
+  @override
+  String get paletteSuggestions => 'Vorschläge';
+
+  @override
+  String get paletteRecent => 'Zuletzt verwendet';
+
+  @override
+  String get paletteNavigation => 'Navigation';
+
+  @override
+  String get paletteActions => 'Aktionen';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ navigieren · Enter öffnen · Ctrl+Enter voll öffnen · Esc schließen';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Empfang aktiv';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Empfang gestoppt';
+
+  @override
+  String get trayShow => 'KikAis anzeigen';
+
+  @override
+  String get trayStartReception => 'Empfang starten';
+
+  @override
+  String get trayStopReception => 'Empfang stoppen';
+
+  @override
+  String get trayAlwaysOnTop => 'Immer im Vordergrund';
+
+  @override
+  String get trayQuit => 'KikAis beenden';
+
+  @override
+  String get trayHide => 'In den Infobereich ausblenden';
+
+  @override
+  String get trayHintHidden => 'KikAis läuft weiter im Infobereich';
+
+  @override
+  String get menuLanguage => 'Sprache';
+
+  @override
+  String get menuTheme => 'Design';
+
+  @override
+  String get menuBackup => 'Einstellungen sichern';
+
+  @override
+  String get settingsKeepInTray => 'Beim Schließen im Infobereich behalten';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'KikAis läuft nach dem Schließen im Infobereich weiter. Beende die App über Beenden im Tray-Menü.';
+
+  @override
+  String get menuKeepInTray => 'Beim Schließen im Tray bleiben';
 }

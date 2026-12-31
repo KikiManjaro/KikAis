@@ -4081,4 +4081,168 @@ class AppLocalizationsIt extends AppLocalizations {
   String statsChannelRate(Object rate) {
     return '$rate/s';
   }
+
+  @override
+  String get tooltipMiniMode =>
+      'Modalità mini sempre in primo piano (Ctrl+Shift+M)';
+
+  @override
+  String get tooltipMiniExpand => 'Espandi alla finestra completa';
+
+  @override
+  String get tooltipMiniMinimize => 'Riduci a icona';
+
+  @override
+  String get tooltipMiniCommands => 'Comandi (Ctrl+K)';
+
+  @override
+  String get miniCommandsHint => 'Nave, scheda, strumento, azione...';
+
+  @override
+  String get miniCommandsEmpty => 'Nessun comando corrispondente';
+
+  @override
+  String get miniNotPinned => 'Non fissato';
+
+  @override
+  String get miniFollow => 'Segui';
+
+  @override
+  String get miniUnfollow => 'Smetti di seguire';
+
+  @override
+  String get miniNoVessels => 'Nessuna nave sulla mappa';
+
+  @override
+  String get miniSources => 'Sorgenti';
+
+  @override
+  String get miniLastFrame => 'Ultimo frame';
+
+  @override
+  String get miniNoFrame => 'Nessun frame ricevuto';
+
+  @override
+  String get miniDestinations => 'Destinazioni';
+
+  @override
+  String get miniNoDestinations => 'Nessuna destinazione configurata';
+
+  @override
+  String get miniQuickDecodeHint => 'Incolla una frase NMEA...';
+
+  @override
+  String get miniDecode => 'Decodifica';
+
+  @override
+  String get miniDecodeInvalid => 'Frase NMEA non decodificabile';
+
+  @override
+  String get miniDecodeFragment =>
+      'Frase multiparte: apri il decodificatore completo';
+
+  @override
+  String get miniOpenFull => 'Apri vista completa';
+
+  @override
+  String get miniVessels => 'Navi';
+
+  @override
+  String get miniSimulationStart => 'Avvia simulazione';
+
+  @override
+  String get miniSimulationStop => 'Ferma simulazione';
+
+  @override
+  String get miniSimulationNeedsReception =>
+      'Avvia la ricezione per eseguire la simulazione';
+
+  @override
+  String get miniEditorPickType => 'Componi un messaggio';
+
+  @override
+  String get miniEditorOpen => 'Apri l\'editor';
+
+  @override
+  String get miniDocsNoMatch => 'Nessun capitolo trovato';
+
+  @override
+  String get onboardingMiniTitle => 'Modalità mini';
+
+  @override
+  String get onboardingMiniBody =>
+      'Mantieni KikAis sopra le altre finestre in un pannello compatto. Cambia scheda, segui una nave, metti in pausa la ricezione o apri la palette dei comandi con Ctrl+K. Espandi in qualsiasi momento per ritrovare la stessa scheda.';
+
+  @override
+  String get miniForwardingOff => 'Inoltro fermato';
+
+  @override
+  String get miniBackTooltip => 'Indietro';
+
+  @override
+  String get miniMoreTooltip => 'Altre azioni';
+
+  @override
+  String get paletteSuggestions => 'Suggerimenti';
+
+  @override
+  String get paletteRecent => 'Recenti';
+
+  @override
+  String get paletteNavigation => 'Navigazione';
+
+  @override
+  String get paletteActions => 'Azioni';
+
+  @override
+  String get miniPaletteFooter =>
+      '↑↓ naviga · Invio apri · Ctrl+Invio apri completo · Esc chiudi';
+
+  @override
+  String get trayTooltipRunning => 'KikAis · Ricezione attiva';
+
+  @override
+  String get trayTooltipIdle => 'KikAis · Ricezione ferma';
+
+  @override
+  String get trayShow => 'Mostra KikAis';
+
+  @override
+  String get trayStartReception => 'Avvia ricezione';
+
+  @override
+  String get trayStopReception => 'Ferma ricezione';
+
+  @override
+  String get trayAlwaysOnTop => 'Sempre in primo piano';
+
+  @override
+  String get trayQuit => 'Esci da KikAis';
+
+  @override
+  String get trayHide => 'Nascondi nell\'area di notifica';
+
+  @override
+  String get trayHintHidden =>
+      'KikAis è ancora in esecuzione nell\'area di notifica';
+
+  @override
+  String get menuLanguage => 'Lingua';
+
+  @override
+  String get menuTheme => 'Tema';
+
+  @override
+  String get menuBackup => 'Backup impostazioni';
+
+  @override
+  String get settingsKeepInTray =>
+      'Mantieni nell\'area di notifica alla chiusura';
+
+  @override
+  String get settingsKeepInTrayHint =>
+      'KikAis continua in esecuzione nell\'area di notifica quando chiudi la finestra. Usa Esci dal menu per terminare.';
+
+  @override
+  String get menuKeepInTray => 'Resta nel tray alla chiusura';
 }

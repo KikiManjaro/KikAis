@@ -16,16 +16,27 @@ Future<bool?> showSettingsBackupDialog(
   BuildContext context, {
   required String appVersion,
 }) {
+  final settings = context.read<AppSettings>();
   return showDialog<bool>(
     context: context,
-    builder: (ctx) => _SettingsBackupDialog(appVersion: appVersion),
+    builder: (ctx) => _SettingsBackupDialog(
+      appVersion: appVersion,
+      initialKeepInTray: settings.keepInTray,
+      onKeepInTrayChanged: settings.setKeepInTray,
+    ),
   );
 }
 
 class _SettingsBackupDialog extends StatefulWidget {
   final String appVersion;
+  final bool initialKeepInTray;
+  final ValueChanged<bool> onKeepInTrayChanged;
 
-  const _SettingsBackupDialog({required this.appVersion});
+  const _SettingsBackupDialog({
+    required this.appVersion,
+    required this.initialKeepInTray,
+    required this.onKeepInTrayChanged,
+  });
 
   @override
   State<_SettingsBackupDialog> createState() => _SettingsBackupDialogState();
@@ -33,6 +44,13 @@ class _SettingsBackupDialog extends StatefulWidget {
 
 class _SettingsBackupDialogState extends State<_SettingsBackupDialog> {
   bool _busy = false;
+  late bool _keepInTray;
+
+  @override
+  void initState() {
+    super.initState();
+    _keepInTray = widget.initialKeepInTray;
+  }
 
   void _showMessage(String message) {
     if (!mounted) return;
@@ -117,7 +135,7 @@ class _SettingsBackupDialogState extends State<_SettingsBackupDialog> {
     final l10n = context.l10n;
 
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      insetPadding: const EdgeInsets.all(8),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ConstrainedBox(
@@ -157,19 +175,44 @@ class _SettingsBackupDialogState extends State<_SettingsBackupDialog> {
             ),
             Divider(height: 1, color: scheme.outlineVariant),
             if (_busy) const LinearProgressIndicator(minHeight: 2),
-            ListTile(
-              leading: Icon(Icons.save_alt, color: scheme.primary),
-              title: Text(l10n.settingsBackupExport),
-              subtitle: Text(l10n.settingsBackupExportSubtitle),
-              enabled: !_busy,
-              onTap: _export,
-            ),
-            ListTile(
-              leading: Icon(Icons.restore, color: scheme.primary),
-              title: Text(l10n.settingsBackupRestore),
-              subtitle: Text(l10n.settingsBackupRestoreSubtitle),
-              enabled: !_busy,
-              onTap: _restore,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SwitchListTile(
+                      secondary: Icon(
+                        Icons.notifications_active_outlined,
+                        color: scheme.primary,
+                      ),
+                      title: Text(l10n.settingsKeepInTray),
+                      subtitle: Text(l10n.settingsKeepInTrayHint),
+                      value: _keepInTray,
+                      onChanged: _busy
+                          ? null
+                          : (value) {
+                              setState(() => _keepInTray = value);
+                              widget.onKeepInTrayChanged(value);
+                            },
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: Icon(Icons.save_alt, color: scheme.primary),
+                      title: Text(l10n.settingsBackupExport),
+                      subtitle: Text(l10n.settingsBackupExportSubtitle),
+                      enabled: !_busy,
+                      onTap: _export,
+                    ),
+                    ListTile(
+                      leading: Icon(Icons.restore, color: scheme.primary),
+                      title: Text(l10n.settingsBackupRestore),
+                      subtitle: Text(l10n.settingsBackupRestoreSubtitle),
+                      enabled: !_busy,
+                      onTap: _restore,
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 4),
             Divider(height: 1, color: scheme.outlineVariant),

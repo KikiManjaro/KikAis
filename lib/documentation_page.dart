@@ -19,27 +19,29 @@ import 'widgets.dart';
 class DocumentationPage extends StatefulWidget {
   final ValueChanged<int> onOpenTab;
   final ValueChanged<String>? onOpenInDecoder;
+  final int? compactChapter;
 
   const DocumentationPage({
     super.key,
     required this.onOpenTab,
     this.onOpenInDecoder,
+    this.compactChapter,
   });
 
   @override
-  State<DocumentationPage> createState() => _DocumentationPageState();
+  State<DocumentationPage> createState() => DocumentationPageState();
 }
 
-class _Chapter {
+class DocumentationChapter {
   final String title;
   final IconData icon;
   final List<String> keywords;
-  const _Chapter(this.title, this.icon, this.keywords);
+  const DocumentationChapter(this.title, this.icon, this.keywords);
 }
 
-List<_Chapter> _chapters(AppLocalizations l10n) {
+List<DocumentationChapter> documentationChapters(AppLocalizations l10n) {
   return [
-    _Chapter(l10n.docChapterOverview, Icons.info_outline, [
+    DocumentationChapter(l10n.docChapterOverview, Icons.info_outline, [
       'AIS',
       'introduction',
       'radar',
@@ -47,7 +49,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'SOLAS',
       'ADS-B',
     ]),
-    _Chapter(l10n.docChapterHistory, Icons.history, [
+    DocumentationChapter(l10n.docChapterHistory, Icons.history, [
       'history',
       'Sweden',
       'IMO',
@@ -56,7 +58,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'class b',
       'satellite',
     ]),
-    _Chapter(l10n.docChapterHowItWorks, Icons.radio, [
+    DocumentationChapter(l10n.docChapterHowItWorks, Icons.radio, [
       'VHF',
       'channel',
       '161.975',
@@ -66,7 +68,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'range',
       'report',
     ]),
-    _Chapter(l10n.docChapterRadio, Icons.settings_input_antenna, [
+    DocumentationChapter(l10n.docChapterRadio, Icons.settings_input_antenna, [
       'radio',
       'SOTDMA',
       'CSTDMA',
@@ -78,7 +80,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'slots',
       'VDES',
     ]),
-    _Chapter(l10n.docChapterClasses, Icons.architecture, [
+    DocumentationChapter(l10n.docChapterClasses, Icons.architecture, [
       'class a',
       'class b',
       'SOTDMA',
@@ -89,14 +91,14 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'EPIRB',
       'comparison',
     ]),
-    _Chapter(l10n.docChapterMmsi, Icons.badge_outlined, [
+    DocumentationChapter(l10n.docChapterMmsi, Icons.badge_outlined, [
       'MMSI',
       'MID',
       'country',
       'format',
       'identity',
     ]),
-    _Chapter(l10n.docChapterShipTypes, Icons.inventory_2, [
+    DocumentationChapter(l10n.docChapterShipTypes, Icons.inventory_2, [
       'ship type',
       'vessel type',
       'cargo',
@@ -106,7 +108,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'passenger',
       '0-99',
     ]),
-    _Chapter(l10n.docChapterMessages, Icons.message_outlined, [
+    DocumentationChapter(l10n.docChapterMessages, Icons.message_outlined, [
       'message',
       'catalog',
       'position',
@@ -115,7 +117,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'binary',
       'type 1',
     ]),
-    _Chapter(l10n.docChapterNmea, Icons.code, [
+    DocumentationChapter(l10n.docChapterNmea, Icons.code, [
       'NMEA',
       'AIVDM',
       'AIVDO',
@@ -126,7 +128,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'armoring',
       'six-bit',
     ]),
-    _Chapter(l10n.docChapterPayload, Icons.hexagon_outlined, [
+    DocumentationChapter(l10n.docChapterPayload, Icons.hexagon_outlined, [
       'bits',
       'bit layout',
       'coordinate',
@@ -136,14 +138,14 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'nav status',
       'EPFD',
     ]),
-    _Chapter(l10n.docChapterSecurity, Icons.shield_outlined, [
+    DocumentationChapter(l10n.docChapterSecurity, Icons.shield_outlined, [
       'security',
       'spoofing',
       'jamming',
       'meaconing',
       'data quality',
     ]),
-    _Chapter(l10n.docChapterFieldNotes, Icons.tips_and_updates, [
+    DocumentationChapter(l10n.docChapterFieldNotes, Icons.tips_and_updates, [
       'gotchas',
       'quirks',
       'length',
@@ -152,7 +154,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'regional',
       '8-digit',
     ]),
-    _Chapter(l10n.docChapterKikais, Icons.directions_boat, [
+    DocumentationChapter(l10n.docChapterKikais, Icons.directions_boat, [
       'kikais',
       'reception',
       'decoder',
@@ -161,7 +163,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'map',
       'stats',
     ]),
-    _Chapter(l10n.docChapterGlossary, Icons.translate, [
+    DocumentationChapter(l10n.docChapterGlossary, Icons.translate, [
       'glossary',
       'terms',
       'dictionary',
@@ -169,14 +171,14 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'MMSI',
       'VDES',
     ]),
-    _Chapter(l10n.docChapterCheatSheet, Icons.bolt, [
+    DocumentationChapter(l10n.docChapterCheatSheet, Icons.bolt, [
       'cheat sheet',
       'reference',
       'frequencies',
       'report rates',
       'at a glance',
     ]),
-    _Chapter(l10n.docChapterSources, Icons.link, [
+    DocumentationChapter(l10n.docChapterSources, Icons.link, [
       'sources',
       'gpsd',
       'wikipedia',
@@ -185,7 +187,7 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
       'IALA',
       'IEC',
     ]),
-    _Chapter(l10n.docChapterAsm, Icons.apps, [
+    DocumentationChapter(l10n.docChapterAsm, Icons.apps, [
       'ASM',
       'application specific',
       'binary data',
@@ -197,15 +199,35 @@ List<_Chapter> _chapters(AppLocalizations l10n) {
   ];
 }
 
-class _DocumentationPageState extends State<DocumentationPage> {
+class DocumentationPageState extends State<DocumentationPage> {
   int _selected = 0;
   String _query = '';
+
+  void openChapter(int index) {
+    final count = documentationChapters(context.l10n).length;
+    if (index < 0 || index >= count) return;
+    setState(() {
+      _selected = index;
+      _query = '';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final chapters = _chapters(l10n);
+    final chapters = documentationChapters(l10n);
+    final compact = widget.compactChapter;
+    if (compact != null) {
+      final index = compact.clamp(0, chapters.length - 1);
+      return SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: _contentFor(index),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.docAppTitle)),
       body: Row(
@@ -274,7 +296,7 @@ class _DocumentationPageState extends State<DocumentationPage> {
     );
   }
 
-  bool _matches(_Chapter c) {
+  bool _matches(DocumentationChapter c) {
     if (_query.isEmpty) return true;
     if (c.title.toLowerCase().contains(_query)) return true;
     return c.keywords.any((k) => k.toLowerCase().contains(_query));
